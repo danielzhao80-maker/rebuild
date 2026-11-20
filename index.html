@@ -4634,7 +4634,7 @@ function avatarFor(who){
   return ({boy:boyAvatar, ai:aiAvatar, okafor:okaforAvatar, dad:dadAvatar,
            mom:momAvatar, sister:sisterAvatar})[who] || boyAvatar;
 }
-function victory(){G.running=false;sfx('unlock');checkComeback();halloweenWinCandy();
+function victory(){G.running=false;sfx('unlock');checkComeback();halloweenWinCandy();titleOnWin();
   const s=computeSettlement(); G.shards+=s.shards;
   const lv=G.level||1, order={D:0,C:1,B:2,A:3,S:4};
   if(!G.bestGrade[lv] || order[s.grade]>order[G.bestGrade[lv]]){ G.bestGrade[lv]=s.grade; s.isNewBest=true; }
@@ -4671,6 +4671,14 @@ function rateRow(label,n,note){
   return '<div class="rate-row"><div class="rr-l">'+label+'</div>'+
     '<div class="rr-stars">'+stars(n)+'</div>'+
     '<div class="rr-note">'+note+'</div></div>';
+}
+// 🏅 arcade titles: 🏗️ Master Rebuilder (win 10 levels) · 🤫 ⏱️ Speedrunner (win a level in under a minute)
+function titleOnWin(){
+  if(G.tutorial) return;   // (the tutorial doesn't count)
+  const earn=(id,msg)=>{ try{ window.ArcadeShop&&ArcadeShop.earnTitle&&ArcadeShop.earnTitle(id,msg); }catch(e){} };
+  let n=0; try{ n=(+localStorage.getItem('arcade_title_rb_wins')||0)+1; localStorage.setItem('arcade_title_rb_wins',String(n)); }catch(e){}
+  if(n>=10) earn('rb-rebuilder','🏗️ MASTER REBUILDER! 10 levels won — title unlocked!');
+  if((G.time||0)>0 && G.time<60) earn('rb-speedrun','⏱️ SPEEDRUNNER! A level won in under a minute — a secret title!');
 }
 function gameOver(){G.running=false;
   // even in defeat, you salvage some Core Shards for the enemies you did defeat

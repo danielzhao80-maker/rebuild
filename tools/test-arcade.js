@@ -434,6 +434,19 @@ sect("⚡ Fast Comebacker title");
   r1 = battle(1); r1.h.G.base = 60; r1.h.victory(); ok("healed back up after hitting 1 HP still counts", owns(r1));
 }
 
+sect("🏅 Master Rebuilder and ⏱️ Speedrunner titles");
+{
+  const owned = (r) => JSON.parse(r.w.localStorage.getItem(ARCADE_KEY) || "{}").owned || [];
+  let r1 = start({ [ARCADE_KEY]: { coins: 0 }, [SAVE_KEY]: GAME_SAVE }); r1.h.startLevel(2); r1.h.G.time = 200; r1.h.victory();
+  ok("one slow win: no titles yet", !owned(r1).includes("rb-rebuilder") && !owned(r1).includes("rb-speedrun"));
+  r1.w.localStorage.setItem("arcade_title_rb_wins", "9"); r1.h.startLevel(2); r1.h.G.time = 200; r1.h.victory();
+  ok("the 10th win → 🏗️ Master Rebuilder", owned(r1).includes("rb-rebuilder"));
+  r1.h.startLevel(2); r1.h.G.time = 45; r1.h.victory();
+  ok("🤫 a win in under a minute → ⏱️ Speedrunner (and it's put on)", owned(r1).includes("rb-speedrun") && JSON.parse(r1.w.localStorage.getItem(ARCADE_KEY)).equipped.title === "rb-speedrun");
+  let r2 = start({ [ARCADE_KEY]: { coins: 0 }, [SAVE_KEY]: GAME_SAVE }); r2.h.startLevel(2); r2.h.G.tutorial = true; r2.h.G.time = 10; r2.h.victory();
+  ok("the tutorial doesn't count", !owned(r2).includes("rb-speedrun"));
+}
+
 sect("🎃 Halloween candy for a win (one time only)");
 {
   const Y = new Date().getFullYear();
