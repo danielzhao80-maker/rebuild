@@ -266,7 +266,7 @@
   // 2, 4, 6, 8, 10 coins per level — Monster Attack!'s abilities cost 3× (6, 12, 18, 24, 30).
   const PRICE_MULT = { "monster-city": 3 };
   const abilityCost = (level, game) => bump((level + 1) * 2 * (PRICE_MULT[game] || 1));
-  const GAME_NAMES = { "monster-city": "👾 Monster Attack!", buckshot: "🔫 Buckshot Roulette", rebuild: "🧟 REBUILD", island: "🏝️ Island Clash" };
+  const GAME_NAMES = { "monster-city": "👾 Monster Attack!", buckshot: "🔫 Buckshot Roulette", rebuild: "🧟 REBUILD", island: "🏝️ Island Clash", summon: "🐾 Summon Battlers" };
   const ABILITIES = [
     // Monster Attack!
     { game: "monster-city", key: "tough",  emoji: "🛡️", name: "Monster Hide",   step: 10, text: "+{v}% max HP" },
@@ -299,6 +299,13 @@
     { game: "island", key: "freeze",    emoji: "❄️", name: "Freeze",     step: 10, text: "unlocked at any Town Hall · lasts +{v}%" },
     { game: "island", key: "barricade", emoji: "🧱", name: "Barricade",  step: 10, text: "unlocked at any Town Hall · blocks +{v}% more hits" },
     { game: "island", key: "agent",     emoji: "🕵️", name: "Agent",      step: 10, text: "unlocked at any Town Hall · sabotage and bomb +{v}%" },
+    // Summon Battlers (campaign, boss, Survival and event fights — not PvP or online, to keep those fair)
+    { game: "summon", key: "tough",  emoji: "🏰", name: "Strong Castle", step: 10, text: "+{v}% base HP" },
+    { game: "summon", key: "power",  emoji: "💥", name: "Fierce Pets",   step: 8,  text: "+{v}% pet damage" },
+    { game: "summon", key: "swift",  emoji: "⚡", name: "Quick Energy",  step: 6,  text: "⚡ fills +{v}% faster" },
+    { game: "summon", key: "energy", emoji: "💎", name: "Head Start",    step: 1,  text: "+{v} ⚡ at the start of each battle" },
+    { game: "summon", key: "greed",  emoji: "🪙", name: "Coin Finder",   step: 10, text: "+{v}% coins from battles" },
+    { game: "summon", key: "spell",  emoji: "✨", name: "Spell Master",  step: 8,  text: "spells recharge +{v}% faster" },
     // Secret agent abilities — one per game, from the all-codes reward. They add to several
     // of the game's normal effects at once (bonus), so no game needed new code for them.
     { game: "monster-city", key: "agent", emoji: "🕵️", name: "Agent Mode", secret: true, step: 0,
@@ -307,6 +314,8 @@
       bonus: { insight: 25, tough: 25, power: 15 }, text: "25% see the shell, 25% bonus charge, 15% hot shell" },
     { game: "rebuild", key: "agent", emoji: "🕵️", name: "Agent Protocol", secret: true, step: 0,
       bonus: { energy: 20, power: 15, greed: 25 }, text: "+20 Energy, +15% unit damage, +25% Core Shards" },
+    { game: "summon", key: "agent", emoji: "🕵️", name: "Agent Summoner", secret: true, step: 0,
+      bonus: { power: 15, tough: 15, greed: 25 }, text: "+15% pet damage, +15% base HP, +25% coins" },
   ].map((a) => ({ ...a, id: `${a.game}:${a.key}` }));
   let currentGame = null; // set by setGame(); limits the Abilities tab to this game's set
 
