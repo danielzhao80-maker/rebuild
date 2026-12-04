@@ -115,9 +115,9 @@
       { id: "le-bookworm", name: "📚 Bookworm", price: 0, secret: true, lockText: "Learn English: 50 right answers" },
       { id: "le-perfect", name: "🔤 Perfect Speller", price: 0, secret: true, lockText: "🤫 Secret (Learn English)" },
       { id: "ic-secrets", name: "🏝️ Island Secret Keeper", price: 0, secret: true, lockText: "🤫 Secret (Island Clash)" },
-      { id: "sb-summoner", name: "🐣 Summoner", price: 0, secret: true, lockText: "Summon Battlers: hatch 10 eggs" },
-      { id: "sb-mythic", name: "🌈 Mythic Finder", price: 0, secret: true, lockText: "🤫 Secret (Summon Battlers)" },
-      { id: "sb-champion", name: "🏆 Summon Champion", price: 0, secret: true, lockText: "Summon Battlers: beat all 30 stages" },
+      { id: "sb-summoner", name: "🐣 Summoner", price: 0, secret: true, lockText: "Summoner Battles: hatch 10 eggs" },
+      { id: "sb-mythic", name: "🌈 Mythic Finder", price: 0, secret: true, lockText: "🤫 Secret (Summoner Battles)" },
+      { id: "sb-champion", name: "🏆 Summon Champion", price: 0, secret: true, lockText: "Summoner Battles: beat all 30 stages" },
     ],
   };
 
@@ -266,7 +266,7 @@
   // 2, 4, 6, 8, 10 coins per level — Monster Attack!'s abilities cost 3× (6, 12, 18, 24, 30).
   const PRICE_MULT = { "monster-city": 3 };
   const abilityCost = (level, game) => bump((level + 1) * 2 * (PRICE_MULT[game] || 1));
-  const GAME_NAMES = { "monster-city": "👾 Monster Attack!", buckshot: "🔫 Buckshot Roulette", rebuild: "🧟 REBUILD", island: "🏝️ Island Clash", summon: "🐾 Summon Battlers" };
+  const GAME_NAMES = { "monster-city": "👾 Monster Attack!", buckshot: "🔫 Buckshot Roulette", rebuild: "🧟 REBUILD", island: "🏝️ Island Clash", summon: "🐾 Summoner Battles" };
   const ABILITIES = [
     // Monster Attack!
     { game: "monster-city", key: "tough",  emoji: "🛡️", name: "Monster Hide",   step: 10, text: "+{v}% max HP" },
@@ -299,7 +299,7 @@
     { game: "island", key: "freeze",    emoji: "❄️", name: "Freeze",     step: 10, text: "unlocked at any Town Hall · lasts +{v}%" },
     { game: "island", key: "barricade", emoji: "🧱", name: "Barricade",  step: 10, text: "unlocked at any Town Hall · blocks +{v}% more hits" },
     { game: "island", key: "agent",     emoji: "🕵️", name: "Agent",      step: 10, text: "unlocked at any Town Hall · sabotage and bomb +{v}%" },
-    // Summon Battlers (campaign, boss, Survival and event fights — not PvP or online, to keep those fair)
+    // Summoner Battles (campaign, boss, Survival and event fights — not PvP or online, to keep those fair)
     { game: "summon", key: "tough",  emoji: "🏰", name: "Strong Castle", step: 10, text: "+{v}% base HP" },
     { game: "summon", key: "power",  emoji: "💥", name: "Fierce Pets",   step: 8,  text: "+{v}% pet damage" },
     { game: "summon", key: "swift",  emoji: "⚡", name: "Quick Energy",  step: 6,  text: "⚡ fills +{v}% faster" },
