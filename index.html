@@ -1630,8 +1630,28 @@ function updateReviveBars(){
     const fill=bar.querySelector('.revivefill'); if(fill)fill.style.width=(frac*100)+'%';
     const txt=bar.querySelector('.revivetxt'); if(txt)txt.textContent=left>0?Math.ceil(left)+'s':'ready';
   });
-}function update(dt){
+}
+// 🏗️ THE BUILDER SECRET: on the very last level (50), put the 🗿 Giant affix on a 🛡️ Guard and get it to stand in front of
+// the MART (one of the shopfronts behind the street). It gives the 🏗️ Builder title, plus a map in Monster Attack!, a castle
+// in Island Clash and a summon in Summoner Battles (ArcadeShop.unlockBuilder does all of that).
+const LAST_LEVEL=50, SHOP_NAMES=['CAFÉ','MART','BOOKS','DINER','GROCER'];
+function shopAt(screenX){   // which shopfront is behind this screen x (the same maths as drawShops), or '' in a gap
+  const W=150, off=(cam.x*0.5)%W, rel=screenX+off, i=Math.floor(rel/W);
+  return rel-i*W<W-6 ? SHOP_NAMES[((i%5)+5)%5] : '';
+}
+function checkBuilderSecret(){
+  if(G._builderDone||G.tutorial||(G.level||1)!==LAST_LEVEL) return false;
+  const g=G.units.find(u=>!u.dead&&u.team==='ally'&&u.type==='guard'&&(u.affixes||[]).includes('giant')&&shopAt(sx(u.x,u.y))==='MART');
+  if(!g) return false;
+  G._builderDone=true;
+  try{ window.ArcadeShop&&ArcadeShop.unlockBuilder&&ArcadeShop.unlockBuilder(); }catch(e){}
+  try{ bigBanner('🏗️ BUILDER!','A giant guard at the MART — the Builder title, a map in Monster Attack!, a castle in Island Clash and a summon in Summoner Battles!'); }catch(e){}
+  try{ aiSay('<b>A giant guarding the MART…</b> you are a true <b>Builder</b>. 🏗️'); sfx('unlock'); }catch(e){}
+  return true;
+}
+function update(dt){
   G.time+=dt;
+  checkBuilderSecret();
   // re-render the hand whenever energy changes, so cards don't stay greyed ('cant')
   // after you've earned enough — this also keeps affix/building drags from being blocked.
   if(G._lastGold===undefined) G._lastGold=G.gold;

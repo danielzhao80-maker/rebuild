@@ -25,7 +25,8 @@ const HTML = fs.readFileSync(path.join(R, "index.html"), "utf8");
 const SHOP_JS = fs.readFileSync(path.join(R, "arcade-shop.js"), "utf8");
 const SAVE_KEY = "project-revive-save-v1", ARCADE_KEY = "daniels-arcade-v1", SKINS_KEY = "daniels-arcade-skins";
 const HOOK = "window.__hook={G,saveGame,loadGame,collectSave,draw,fireSkill,spawnUnit,startLevel,projectile," +
-  "ARCADE_SKINS,ARCADE_AB,setPaused,update,updateUnit,updateBaseTurret,applyHit,computeSettlement,loop,victory,checkComeback};";
+  "ARCADE_SKINS,ARCADE_AB,setPaused,update,updateUnit,updateBaseTurret,applyHit,computeSettlement,loop,victory,checkComeback," +
+  "checkBuilderSecret,shopAt,sx,cam};";
 
 let pass = 0, fail = 0, section = "";
 const ok = (name, cond) => { if (cond) pass++; else { fail++; console.log(`  FAIL [${section}] ${name}`); } };
@@ -460,6 +461,28 @@ sect("🎃 Halloween candy for a win (one time only)");
   ok("the old Nullp treat boost is gone: still +10", candy(r2) === 10);
   r2 = win({ monster_attack_event_force: "off" });
   ok("no candy outside Halloween", candy(r2) === 0 && r2.w.localStorage.getItem("monster_attack_hw_once_rebuild_" + Y) === null);
+}
+
+sect("🏗️ the Builder secret");
+{
+  const at = (h, u, want) => { for (let wx = 0; wx < 3000; wx += 5) { u.x = wx; if (h.shopAt(h.sx(u.x, u.y)) === want) return true; } return false; };
+  let r3 = start({ [SAVE_KEY]: GAME_SAVE, [ARCADE_KEY]: { coins: 5 } });
+  r3.h.startLevel(50);
+  const g = r3.h.spawnUnit("guard", "ally", 300, 1);
+  ok("a guard on level 50 (last level)", r3.h.G.level === 50 && g && g.type === "guard");
+  ok("the MART is one of the shopfronts", at(r3.h, g, "MART"));
+  ok("…a plain guard at the MART: nothing", r3.h.checkBuilderSecret() === false);
+  g.affixes = ["giant"]; at(r3.h, g, "CAFÉ");
+  ok("…a giant guard at the café: nothing", r3.h.checkBuilderSecret() === false);
+  at(r3.h, g, "MART");
+  ok("🗿 a GIANT guard at the MART: the Builder secret!", r3.h.checkBuilderSecret() === true);
+  const sv = JSON.parse(r3.w.localStorage.getItem(ARCADE_KEY));
+  ok("…🏗️ the Builder title, Monster Attack!'s Builder's Yard and the flag for Island Clash / Summoner Battles", sv.owned.includes("builder") && sv.specialMaps.includes("builderyard") && sv.builderSecret === true);
+  ok("…only once", r3.h.checkBuilderSecret() === false);
+  let r4 = start({ [SAVE_KEY]: GAME_SAVE, [ARCADE_KEY]: { coins: 5 } });
+  r4.h.startLevel(49);
+  const g4 = r4.h.spawnUnit("guard", "ally", 300, 1); g4.affixes = ["giant"]; at(r4.h, g4, "MART");
+  ok("not on level 49", r4.h.checkBuilderSecret() === false && !JSON.parse(r4.w.localStorage.getItem(ARCADE_KEY)).builderSecret);
 }
 
 sect("without arcade-shop.js");

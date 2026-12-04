@@ -118,6 +118,7 @@
       { id: "sb-summoner", name: "🐣 Summoner", price: 0, secret: true, lockText: "Summoner Battles: hatch 10 eggs" },
       { id: "sb-mythic", name: "🌈 Mythic Finder", price: 0, secret: true, lockText: "🤫 Secret (Summoner Battles)" },
       { id: "sb-champion", name: "🏆 Summon Champion", price: 0, secret: true, lockText: "Summoner Battles: beat all 30 stages" },
+      { id: "builder", name: "🏗️ Builder", price: 0, secret: true, lockText: "A secret on REBUILD's very last level… something big, next to a shop" },
     ],
   };
 
@@ -574,7 +575,7 @@
   // account on this computer, "guest" when logged out) that nothing clears — not the Admin Panel's
   // Take away, not a reset, not a wiped save — and load() always puts it back.
   const ACHIEVEMENT_IDS = ["achilles", "champion", "comeback", "revenge", "dimension",
-    "ma-centurion", "ma-chicken", "rb-rebuilder", "rb-speedrun", "bs-untouchable", "bs-gambler", "tr-champ", "tr-sixes", "le-bookworm", "le-perfect", "ic-secrets", "sb-summoner", "sb-mythic", "sb-champion"];   // 🏅 (the game titles too)
+    "ma-centurion", "ma-chicken", "rb-rebuilder", "rb-speedrun", "bs-untouchable", "bs-gambler", "tr-champ", "tr-sixes", "le-bookworm", "le-perfect", "ic-secrets", "sb-summoner", "sb-mythic", "sb-champion", "builder"];   // 🏅 (the game titles too)
   function achKey() {
     let n = "guest";
     try { n = (JSON.parse(localStorage.getItem("daniels-arcade-account") || "null") || {}).name || "guest"; } catch {}
@@ -756,6 +757,20 @@
 
   let toastEl, toastTimer;
   /** 🏅 A game awards a title: you own it (and wear it). True only the first time. */
+  // 🏗️ THE BUILDER SECRET (found in REBUILD: a 🗿 Giant 🛡️ Guard in front of the MART on level 50). One call gives it
+  // everywhere: the 🏗️ Builder title, Monster Attack!'s Builder's Yard map, and `builderSecret` — which Island Clash
+  // (the 🏰 Builder's Castle) and Summoner Battles (the 👷 Master Builder summon) check. Returns true the first time.
+  function unlockBuilder() {
+    let fresh = false;
+    update((s) => {
+      if (!s.builderSecret) fresh = true;
+      s.builderSecret = true;
+      s.specialMaps = [...new Set([...(s.specialMaps || []), "builderyard"])];
+    });
+    earnTitle("builder", "🏗️ BUILDER! A secret title — and a map in Monster Attack!, a castle in Island Clash and a summon in Summoner Battles!");
+    return fresh;
+  }
+  const builderSecret = () => { try { return !!load().builderSecret; } catch { return false; } };
   function earnTitle(id, msg) {
     const item = SHOP.Titles.find((i) => i.id === id); if (!item) return false;
     let fresh = false;
@@ -1189,7 +1204,7 @@
   };
 
   window.ArcadeShop = {
-    halloween,
+    halloween, unlockBuilder, builderSecret,
     SHOP, SLOT, SKIN_TABS, SECONDS_PER_COIN, RAINBOW,
     find, load, update, gameSkins, shareSkins, open, close, toast, registerCurrency, earnTitle,
     howToGet, ACHIEVEMENT_IDS, PUMPKIN_PARTS, pumpkinLook, pumpkinSVG, avatarHTML, setAvatarCustom,
