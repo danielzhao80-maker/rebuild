@@ -121,6 +121,7 @@
       { id: "builder", name: "🏗️ Builder", price: 0, secret: true, lockText: "A secret on REBUILD's very last level… something big, next to a shop" },
       { id: "mystery-solver", name: "🔍 Mystery Solver", price: 0, secret: true, lockText: "Buckshot Roulette: there's a window right next to the dealer…" },
       { id: "mech-shooter", name: "🤖 Mechanical Shooter", price: 0, secret: true, lockText: "Buckshot Roulette: what is the dealer, really?" },
+      { id: "bot-hunter", name: "🕵️ Bot Hunter", price: 0, secret: true, lockText: "Robert's mission: find every hidden bot in every game" },
     ],
   };
 
@@ -577,7 +578,7 @@
   // account on this computer, "guest" when logged out) that nothing clears — not the Admin Panel's
   // Take away, not a reset, not a wiped save — and load() always puts it back.
   const ACHIEVEMENT_IDS = ["achilles", "champion", "comeback", "revenge", "dimension",
-    "ma-centurion", "ma-chicken", "rb-rebuilder", "rb-speedrun", "bs-untouchable", "bs-gambler", "tr-champ", "tr-sixes", "le-bookworm", "le-perfect", "ic-secrets", "sb-summoner", "sb-mythic", "sb-champion", "builder", "mystery-solver", "mech-shooter"];   // 🏅 (the game titles too)
+    "ma-centurion", "ma-chicken", "rb-rebuilder", "rb-speedrun", "bs-untouchable", "bs-gambler", "tr-champ", "tr-sixes", "le-bookworm", "le-perfect", "ic-secrets", "sb-summoner", "sb-mythic", "sb-champion", "builder", "mystery-solver", "mech-shooter", "bot-hunter"];   // 🏅 (the game titles too)
   function achKey() {
     let n = "guest";
     try { n = (JSON.parse(localStorage.getItem("daniels-arcade-account") || "null") || {}).name || "guest"; } catch {}
@@ -786,6 +787,42 @@
     let fresh = false;
     update((s) => { if (!s.mechShooter) fresh = true; s.mechShooter = true; });
     earnTitle("mech-shooter", "🤖 MECHANICAL SHOOTER! A secret title — Robert in REBUILD wants to talk to you…");
+    return fresh;
+  }
+  // 🤖 THE BOT HUNT: robots have infiltrated every game. Tell Robert in REBUILD about the Builder Bot (rename him "speak"
+  // to get the 💬 bubble) and he shows you the gem and gives you the mission: find them all → 🕵️ Bot Hunter.
+  const BOTS = [
+    { id: "dealer", emoji: "🎩", name: "The Dealer", game: "Buckshot Roulette", hint: "Shoot the window, the TV, his hat… and then his head." },
+    { id: "builderbot", emoji: "🤖", name: "Builder Bot", game: "Summoner Battles", hint: "The 👷 Master Builder sometimes builds a robot. Click it right after it sparks." },
+    { id: "roofbot", emoji: "📡", name: "Roof Bot", game: "Monster Attack!", hint: "Something is beeping on a rooftop. Jump onto a low roof (Field of Wheat, the Builder's Yard…) and stay up there." },
+    { id: "palmbot", emoji: "🌴", name: "Palm Bot", game: "Island Clash", hint: "One palm tree on your island isn't a palm tree. Tap it 10 times." },
+    { id: "radiobot", emoji: "📻", name: "Radio Bot", game: "REBUILD", hint: "Say \"beep boop\" to Robert in the 💬 bubble." },
+    { id: "arcadebot", emoji: "🕹️", name: "Arcade Bot", game: "Daniel's Arcade", hint: "Click the big arcade title 7 times." },
+    { id: "eggbot", emoji: "🥚", name: "Egg Bot", game: "Summoner Battles", hint: "One egg is ticking. Tap the egg picture (not Buy) 5 times." },
+  ];
+  const BOT_HUNTER_COINS = 5;
+  function botsFound(save = load()) {
+    const got = new Set(save.bots || []);
+    if (save.mechShooter) got.add("dealer");
+    return BOTS.filter((b) => got.has(b.id)).map((b) => b.id);
+  }
+  const botMission = () => { try { return !!load().botMission; } catch { return false; } };
+  function botHunterCheck() {
+    let done = false;
+    update((s) => { if (!s.botMission || s.botHunter || botsFound(s).length < BOTS.length) return; s.botHunter = true; s.coins += BOT_HUNTER_COINS; done = true; });
+    if (done) earnTitle("bot-hunter", `🕵️ BOT HUNTER! You found all ${BOTS.length} hidden bots! +🪙 ${BOT_HUNTER_COINS}`);
+    return done;
+  }
+  function startBotMission() {
+    update((s) => { s.botMission = true; });
+    botHunterCheck();
+  }
+  /** A game found one of its hidden bots. True the first time. */
+  function foundBot(id) {
+    const bot = BOTS.find((b) => b.id === id); if (!bot) return false;
+    let fresh = false;
+    update((s) => { const have = botsFound(s); if (have.includes(id)) return; s.bots = [...have, id]; fresh = true; });
+    if (fresh && !botHunterCheck()) toast(`${bot.emoji} BOT FOUND: ${bot.name}! (${botsFound().length} / ${BOTS.length})` + (botMission() ? "" : " — tell Robert in REBUILD…"));
     return fresh;
   }
   const robotMinion = () => { try { return !!load().robotMinion; } catch { return false; } };
@@ -1223,7 +1260,7 @@
   };
 
   window.ArcadeShop = {
-    halloween, unlockBuilder, builderSecret, unlockMystery, unlockMechShooter, robotMinion, mechShooter,
+    halloween, unlockBuilder, builderSecret, unlockMystery, unlockMechShooter, robotMinion, mechShooter, BOTS, foundBot, botsFound, botMission, startBotMission,
     SHOP, SLOT, SKIN_TABS, SECONDS_PER_COIN, RAINBOW,
     find, load, update, gameSkins, shareSkins, open, close, toast, registerCurrency, earnTitle,
     howToGet, ACHIEVEMENT_IDS, PUMPKIN_PARTS, pumpkinLook, pumpkinSVG, avatarHTML, setAvatarCustom,

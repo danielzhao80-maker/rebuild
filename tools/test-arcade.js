@@ -26,7 +26,7 @@ const SHOP_JS = fs.readFileSync(path.join(R, "arcade-shop.js"), "utf8");
 const SAVE_KEY = "project-revive-save-v1", ARCADE_KEY = "daniels-arcade-v1", SKINS_KEY = "daniels-arcade-skins";
 const HOOK = "window.__hook={G,saveGame,loadGame,collectSave,draw,fireSkill,spawnUnit,startLevel,projectile," +
   "ARCADE_SKINS,ARCADE_AB,setPaused,update,updateUnit,updateBaseTurret,applyHit,computeSettlement,loop,victory,checkComeback," +
-  "checkBuilderSecret,shopAt,sx,cam,robertStoryDue,showRobertStory,ROBERT_STORY};";
+  "checkBuilderSecret,shopAt,sx,cam,robertStoryDue,showRobertStory,ROBERT_STORY,robertHear,openSpeak,GEM_STORY};";
 
 let pass = 0, fail = 0, section = "";
 const ok = (name, cond) => { if (cond) pass++; else { fail++; console.log(`  FAIL [${section}] ${name}`); } };
@@ -496,6 +496,34 @@ sect("🤖 Robert's story (after the dealer mystery)");
   ok("…his message opens, with the boy's name", d.getElementById("robertPanel").style.display === "" && /Daniel/.test(d.getElementById("robertLine").textContent) && /dealer/.test(d.getElementById("robertLine").textContent));
   for (let i = 0; i < r6.h.ROBERT_STORY.length; i++) d.getElementById("robertNext").click();
   ok("…" + r6.h.ROBERT_STORY.length + " lines, then back to the menu — once", d.getElementById("robertPanel").style.display === "none" && r6.h.robertStoryDue() === false);
+}
+
+sect("💬 Speak: rename Robert \"speak\" → secret codes → the gem + the bot hunt");
+{
+  const r = start({ [SAVE_KEY]: GAME_SAVE, [ARCADE_KEY]: { coins: 5 } }), d = r.w.document, h = r.h;
+  const $ = (id) => d.getElementById(id), arc = () => JSON.parse(r.w.localStorage.getItem(ARCADE_KEY));
+  ok("no 💬 Speak button at first", $("openSpeak").style.display === "none" && h.openSpeak() === false);
+  $("openNames").click(); $("aiNameInput").value = "Speak"; $("saveNames").click();
+  ok("name him \"speak\": the 💬 bubble opens (and he is still Robert)", h.G.speak === true && h.G.aiName === "Robert" && $("speakPanel").style.display === "" && $("openSpeak").style.display === "");
+  ok("…it's saved", h.collectSave().speak === true);
+  const say = (t) => { $("speakInput").value = t; $("speakSend").click(); return $("speakReply").textContent; };
+  ok("a code he doesn't know", /doesn't mean anything/.test(say("pizza")));
+  ok("arcade codes work in the bubble too", /\+🪙 1/.test(say("robert")) && arc().coins === 6);
+  ok("tell him about the infiltrated bot — without proof he doesn't believe you", /proof/.test(say("there is an infiltrated bot")) && !arc().botMission);
+  ok("📻 \"beep boop\" — the radio is a bot!", /BOT/.test(say("Beep boop!")) && arc().bots.includes("radiobot"));
+  const s2 = arc(); s2.bots.push("builderbot"); r.w.localStorage.setItem(ARCADE_KEY, JSON.stringify(s2));
+  say("I found an infiltrated bot");
+  ok("…with proof (the Builder Bot): he shows you the 💎 gem", $("robertPanel").style.display === "" && $("robertGem").style.display === "" && /gem/.test($("robertSub").textContent));
+  for (let i = 0; i < h.GEM_STORY.length; i++) $("robertNext").click();
+  ok("…then the MISSION: find all the bots in all the games", arc().botMission === true && $("speakPanel").style.display === "" && /2 \/ 7/.test($("botList").textContent) && /Monster Attack!/.test($("botList").textContent));
+  ok("…found ones are ticked, the rest are ❓ with a hint", ($("botList").textContent.match(/✅/g) || []).length === 2 && ($("botList").textContent.match(/❓/g) || []).length === 5);
+  const s3 = arc(); s3.bots = ["builderbot", "radiobot", "roofbot", "palmbot", "arcadebot", "eggbot"]; s3.mechShooter = true; r.w.localStorage.setItem(ARCADE_KEY, JSON.stringify(s3));
+  r.w.ArcadeShop.foundBot("roofbot");   // already found: nothing
+  ok("(the dealer counts once you've shot the cyborg head)", r.w.ArcadeShop.botsFound().length === 7 && !arc().owned.includes("bot-hunter"));
+  r.w.ArcadeShop.startBotMission();
+  ok("all 7 → 🕵️ Bot Hunter (+🪙 5)", arc().owned.includes("bot-hunter") && arc().botHunter === true);
+  $("speakBack").click();
+  ok("← Back to the menu", $("speakPanel").style.display === "none" && $("menuRoot").style.display === "");
 }
 
 sect("without arcade-shop.js");

@@ -392,6 +392,12 @@
     border-radius:20px;padding:3px 10px}
   .cm-section-hd{font-size:10px;letter-spacing:2px;font-weight:800;color:var(--acid);margin:14px 0 6px}
   .cm-story{font-size:13px;line-height:1.65;color:#c8d4e6}
+  .speak-bubble{position:relative;background:#eaf6ff;color:#14202e;border-radius:16px;padding:12px 14px;margin:6px 0 14px;font-size:15px;line-height:1.5;min-height:2.6em}
+  .speak-bubble:after{content:"";position:absolute;left:26px;bottom:-10px;border:10px solid transparent;border-top-color:#eaf6ff;border-bottom:0}
+  .speak-row{display:flex;gap:8px}.speak-row input{flex:1;min-width:0;padding:10px 12px;border-radius:10px;border:1px solid #3a4a62;background:#0e1724;color:#e8f0fa;font-size:15px}
+  #botList{margin-top:12px;font-size:13px;line-height:1.6;color:#c8d4e6}#botList .bh{font-weight:700;color:#ffd86a;margin-bottom:4px}
+  #botList .bot{padding:3px 0;border-bottom:1px solid #ffffff14}#botList .bot i{color:#8fa3bd;font-style:normal}
+  @keyframes gemGlow{from{transform:scale(1);filter:drop-shadow(0 0 10px #6fe0ff)}to{transform:scale(1.12);filter:drop-shadow(0 0 28px #b47aff)}}
   .cm-skill{background:rgba(8,14,20,.55);border:1px solid var(--line);border-radius:10px;padding:11px 13px}
   .cm-skill.locked{opacity:.7}
   .cm-skill-name{font-size:14px;font-weight:800;color:#fff}
@@ -718,6 +724,7 @@
 
     <div class="menu-actions">
       <button class="menu-btn ghost" id="openNames">✎ Names</button>
+      <button class="menu-btn ghost" id="openSpeak" style="display:none">💬 Speak</button>
       <button class="menu-btn ghost" id="openUpgrades">⚙ Upgrades</button>
       <button class="menu-btn ghost" id="openCodex">📖 Word Codex</button>
       <button class="menu-btn ghost" id="openSettings">🎛 Settings</button>
@@ -759,6 +766,17 @@
         <input id="aiNameInput" maxlength="14" placeholder="Robert"></div>
     </div>
     <div class="menu-actions"><button class="menu-btn" id="saveNames">✓ Save</button></div>
+  </div>
+
+  <!-- 💬 the speak bubble (rename Robert "speak"): type secret codes to Robert -->
+  <div class="menu codex-panel" id="speakPanel" style="display:none">
+    <div class="menu-brand small"><h2>💬 TALK TO <span id="speakName">ROBERT</span></h2>
+      <div class="sub">Type a secret code — he's listening</div></div>
+    <div class="speak-bubble" id="speakReply"></div>
+    <div class="speak-row"><input id="speakInput" maxlength="40" placeholder="Type a secret code…" autocomplete="off">
+      <button class="menu-btn" id="speakSend">Say it</button></div>
+    <div id="botList"></div>
+    <div class="menu-actions"><button class="menu-btn ghost" id="speakBack">← Back</button></div>
   </div>
 
   <!-- settings sub-panel -->
@@ -816,6 +834,7 @@
   <div class="menu codex-panel" id="robertPanel" style="display:none">
     <div class="menu-brand small"><h2>🤖 A MESSAGE <span>FROM ROBERT</span></h2>
       <div class="sub" id="robertSub"></div></div>
+    <div id="robertGem" style="display:none;text-align:center;font-size:64px;line-height:1.2;filter:drop-shadow(0 0 18px #6fe0ff);animation:gemGlow 1.6s ease-in-out infinite alternate">💎</div>
     <div class="cm-story" id="robertLine" style="min-height:4.5em;font-size:15px;line-height:1.5"></div>
     <div class="menu-actions"><button class="menu-btn" id="robertNext">Next ▶</button></div>
   </div>
@@ -2903,7 +2922,7 @@ function collectSave(){
     wordSlots:G.wordSlots, cardSlots:G.cardSlots,
     cloneLevels:Object.assign({},G.cloneLevels),
     buildLevels:Object.assign({},G.buildLevels),
-    boyName:G.boyName, aiName:G.aiName,
+    boyName:G.boyName, aiName:G.aiName, speak:!!G.speak,
     seenIntro:G.seenIntro,
     settings:Object.assign({},G.settings),
     savedAt:Date.now()
@@ -2921,6 +2940,7 @@ function applySave(d){
   if(d.buildLevels && typeof d.buildLevels==='object') G.buildLevels=Object.assign({},d.buildLevels);
   if(d.boyName) G.boyName=d.boyName;
   if(d.aiName) G.aiName=d.aiName;
+  if(d.speak) G.speak=true;
   if(typeof d.seenIntro==='boolean') G.seenIntro=d.seenIntro;
   if(d.settings) G.settings=Object.assign({sound:true,music:true},d.settings);
   return true;
@@ -3313,16 +3333,77 @@ function robertStoryDue(){
 }
 function showRobertStory(){
   if(!robertStoryDue()) return false;
-  let i=0; const panel=el('robertPanel');
-  const line=()=>{ el('robertLine').innerHTML='<b>'+(G.aiName||'Robert')+':</b> '+ROBERT_STORY[i].replace(/\{boy\}/g,G.boyName||'Daniel');
-    el('robertSub').textContent='About the dealer · '+(i+1)+' / '+ROBERT_STORY.length;
-    el('robertNext').textContent=i<ROBERT_STORY.length-1?'Next ▶':'← Back'; };
-  el('robertNext').onclick=()=>{ if(++i<ROBERT_STORY.length) return line();
-    try{ localStorage.setItem(ROBERT_SEEN,'1'); }catch(e){}
-    panel.style.display='none'; el('menuRoot').style.display=''; };
-  el('menuRoot').style.display='none'; panel.style.display=''; line();
+  robertLines(ROBERT_STORY,'About the dealer',()=>{ try{ localStorage.setItem(ROBERT_SEEN,'1'); }catch(e){} });
   return true;
 }
+// Robert says some lines, one at a time (Next ▶). gem: show the 💎. done(): what happens after (default: back to the menu).
+function robertLines(lines,sub,done,gem){
+  let i=0; const panel=el('robertPanel');
+  el('robertGem').style.display=gem?'':'none';
+  const line=()=>{ el('robertLine').innerHTML='<b>'+(G.aiName||'Robert')+':</b> '+lines[i].replace(/\{boy\}/g,G.boyName||'Daniel');
+    el('robertSub').textContent=sub+' · '+(i+1)+' / '+lines.length;
+    el('robertNext').textContent=i<lines.length-1?'Next ▶':'← Back'; };
+  el('robertNext').onclick=()=>{ if(++i<lines.length) return line();
+    panel.style.display='none'; el('robertGem').style.display='none';
+    if(done&&done()==='stay') return;
+    el('menuRoot').style.display=''; };
+  el('menuRoot').style.display='none'; el('speakPanel').style.display='none'; panel.style.display=''; line();
+}
+// ---- 💬 SPEAK: rename Robert "speak" and he listens. Tell him about the infiltrated bot → the 💎 gem + the BOT HUNT mission ----
+const GEM_STORY=[
+  'An infiltrated bot? In Summoner Battles? And it told you about the invasion… then it\'s worse than I thought, {boy}.',
+  'Come closer. There\'s something I\'ve kept hidden from you. This is <b>the gem</b> — the heart of the crystal from Blackpine Dam.',
+  'Every machine they build is looking for it. The dealer was looking for it. That Builder Bot was looking for it.',
+  'And they didn\'t stop at two. They have hidden bots in EVERY game you play — disguised, waiting, watching.',
+  '<b>Your mission, {boy}: find ALL the bots, in ALL the games.</b> I\'ll keep the list right here in the 💬 bubble.',
+  'Find every last one, and I\'ll make you a 🕵️ <b>Bot Hunter</b>. Go — before they find the gem.',
+];
+const shop=()=>window.ArcadeShop||null;
+function syncSpeak(){ const b=el('openSpeak'); if(b) b.style.display=G.speak?'':'none'; }
+function speakSay(html){ el('speakReply').innerHTML='<b>'+(G.aiName||'Robert')+':</b> '+html.replace(/\{boy\}/g,G.boyName||'Daniel'); }
+function renderBotList(){
+  const S=shop(), box=el('botList');
+  if(!S||!S.BOTS||!S.botMission()){ box.innerHTML=''; return; }
+  const got=S.botsFound();
+  box.innerHTML='<div class="bh">🕵️ MISSION: find all the bots — '+got.length+' / '+S.BOTS.length+'</div>'+
+    S.BOTS.map(b=>got.includes(b.id)?'<div class="bot">✅ '+b.emoji+' <b>'+b.name+'</b> <i>— '+b.game+'</i></div>'
+      :'<div class="bot">❓ <b>???</b> <i>— '+b.game+' · '+b.hint+'</i></div>').join('');
+}
+function openSpeak(){
+  if(!G.speak) return false;
+  el('speakName').textContent=(G.aiName||'Robert').toUpperCase();
+  el('menuRoot').style.display='none'; el('namesPanel').style.display='none'; el('speakPanel').style.display='';
+  const S=shop();
+  speakSay(S&&S.botMission()?'Any news about the bots, {boy}?':'I can hear you, {boy}. Tell me something… a secret code, maybe.');
+  el('speakInput').value=''; renderBotList();
+  return true;
+}
+// What Robert says back to a code (and what it does).
+function robertHear(text){
+  const t=String(text||'').toLowerCase().replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim(), S=shop();
+  if(!t) return 'Say something, {boy}. I\'m listening.';
+  if(/^beep ?boop$/.test(t)){
+    const fresh=S&&S.foundBot('radiobot'); renderBotList();
+    return '📻 <i>kssshhh… BEEP. BOOP.</i> …{boy}! The old radio in the corner just answered you. That\'s no radio — it\'s a <b>BOT</b>!'+(fresh?'':' (You already found that one.)');
+  }
+  if(/infiltrat|builder ?bot|blown|blew|cover|spy|invasion|bot/.test(t)){
+    if(!S||!S.botsFound().includes('builderbot'))
+      return 'A bot? Here? I don\'t believe it, {boy}… not without proof. Catch one blowing its cover first. <i>(Try Summoner Battles.)</i>';
+    if(S.botMission()){ renderBotList(); return 'Yes — the infiltrated bots. Keep hunting, {boy}. The list is right below.'; }
+    robertLines(GEM_STORY,'The gem',()=>{ S.startBotMission(); openSpeak(); return 'stay'; },true);
+    return 'Show you the gem…';
+  }
+  if(/^(mission|bots|list|help)$/.test(t)){
+    if(S&&S.botMission()){ renderBotList(); return 'Here\'s the list. Every ❓ is a bot still hiding.'; }
+    return 'Mission? I don\'t have one for you… yet.';
+  }
+  if(S&&S.redeem){ const r=S.redeem(text); if(r.ok||/already/.test(r.msg)) return r.msg; }
+  return 'Hmm… "'+String(text).slice(0,40).replace(/[<>&]/g,'')+'"? That doesn\'t mean anything to me.';
+}
+el('openSpeak').onclick=openSpeak;
+el('speakSend').onclick=()=>{ const v=el('speakInput').value; el('speakInput').value=''; speakSay(robertHear(v)); };
+el('speakInput').addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); el('speakSend').onclick(); } e.stopPropagation(); });
+el('speakBack').onclick=()=>{ el('speakPanel').style.display='none'; el('menuRoot').style.display=''; };
 function showMenu(){ G.running=false; G.paused=false;
   refreshMenu();
   el('pauseOverlay').style.display='none';
@@ -3330,6 +3411,7 @@ function showMenu(){ G.running=false; G.paused=false;
   el('codexPanel').style.display='none';
   el('overlay').classList.remove('hidden');
   setMenuScene(true);
+  syncSpeak();
   showRobertStory();   // 🤖 (once, after the dealer mystery)
 }
 // ---- chapters: each is a titled group of 5 levels ----
@@ -3692,7 +3774,15 @@ function openNames(){
 el('openNames').onclick=openNames;
 el('saveNames').onclick=()=>{
   const b=el('boyNameInput').value.trim(), a=el('aiNameInput').value.trim();
-  G.boyName=b||'Daniel'; G.aiName=a||'Robert';
+  G.boyName=b||'Daniel';
+  if(a.toLowerCase()==='speak'){   // 💬 the secret: he doesn't become "speak" — he starts LISTENING
+    if(G.aiName.toLowerCase()==='speak') G.aiName='Robert';
+    const fresh=!G.speak; G.speak=true; syncSpeak();
+    el('namesPanel').style.display='none'; autoSave();
+    toast(fresh?'💬 '+G.aiName+' can hear you now! Press 💬 Speak to tell him secret codes.':'💬 '+G.aiName+' is listening.');
+    openSpeak(); return;
+  }
+  G.aiName=a||'Robert';
   el('namesPanel').style.display='none'; el('menuRoot').style.display='';
   autoSave();
   toast('Saved — '+G.boyName+' & '+G.aiName);
