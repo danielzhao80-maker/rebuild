@@ -509,6 +509,10 @@ sect("💬 Speak: rename Robert \"speak\" → secret codes → the gem + the bot
   const say = (t) => { $("speakInput").value = t; $("speakSend").click(); return $("speakReply").textContent; };
   ok("a code he doesn't know", /doesn't mean anything/.test(say("pizza")));
   ok("arcade codes work in the bubble too", /\+🪙 1/.test(say("robert")) && arc().coins === 6);
+  say("show me the gem");
+  ok("💎 \"show me the gem\": he shows it (any time)", $("robertPanel").style.display === "" && $("robertGem").style.display === "" && /quick look/.test($("robertLine").textContent));
+  for (let i = 0; i < 3; i++) $("robertNext").click();
+  ok("…then back to the 💬 bubble", $("robertPanel").style.display === "none" && $("speakPanel").style.display === "");
   ok("tell him about the infiltrated bot — without proof he doesn't believe you", /proof/.test(say("there is an infiltrated bot")) && !arc().botMission);
   ok("📻 \"beep boop\" — the radio is a bot!", /BOT/.test(say("Beep boop!")) && arc().bots.includes("radiobot"));
   ok("🔑 the Radio Bot tells you his secret code, with a 📋 Copy button", d.querySelector(".as-botcode .as-bc-code").value === "STATIC-FM-99" && !!d.querySelector(".as-botcode .as-bc-copy"));

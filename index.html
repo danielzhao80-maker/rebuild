@@ -3379,6 +3379,17 @@ function openSpeak(){
   el('speakInput').value=''; renderBotList();
   return true;
 }
+// 💎 "show me the gem" — any time. (Before the mission he won't say what it's for.)
+const GEM_SHOW=[
+  'The gem? …Alright, {boy}. Just a quick look.',
+  'I found it deep in the crystal at Blackpine Dam. It hums when machines are near.',
+  'Why do I keep it hidden? …I can\'t tell you yet. Not until you find me proof that <i>they</i> are here.',
+];
+const GEM_SHOW_TOLD=[
+  'Here it is, {boy} — still safe. The heart of the crystal.',
+  'Look how it glows. Every bot you find, it glows a little brighter.',
+  'Keep hunting. As long as the bots are hiding, they\'re looking for this.',
+];
 // What Robert says back to a code (and what it does).
 function robertHear(text){
   const t=String(text||'').toLowerCase().replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim(), S=shop();
@@ -3390,6 +3401,11 @@ function robertHear(text){
   if(S&&S.redeem&&S.BOTS&&S.BOTS.some(b=>b.code.toLowerCase().replace(/[^a-z0-9]/g,'')===t.replace(/ /g,''))){   // 🔑 a bot's secret code
     const r=S.redeem(text);
     return (r.ok?'🔑 A bot\'s secret code! I\'m decoding it… '+r.msg:r.msg)+' Every code tells me more about their plan, {boy}.';
+  }
+  if(/\b(gem|gems|crystal|diamond)\b/.test(t)){   // 💎 "show me the gem" (any time)
+    const told=S&&S.botMission&&S.botMission();
+    robertLines(told?GEM_SHOW_TOLD:GEM_SHOW,'The gem',()=>{ openSpeak(); return 'stay'; },true);
+    return 'Here it is…';
   }
   if(/infiltrat|builder ?bot|blown|blew|cover|spy|invasion|bot/.test(t)){
     if(!S||!S.botsFound().includes('builderbot'))
