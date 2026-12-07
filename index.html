@@ -347,7 +347,8 @@
   .newbest{font-size:13px;font-weight:900;color:#ffd86a;margin-left:12px;letter-spacing:1px;
     vertical-align:middle;animation:nbpulse 1s ease infinite}
   @keyframes nbpulse{0%,100%{opacity:1}50%{opacity:.5}}
-  .menu-actions{display:flex;gap:10px;justify-content:center}
+  .menu-actions{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+  #menuRoot>.menu-actions .menu-btn{padding:10px 14px;white-space:nowrap}
   .menu-actions.col{flex-direction:column}
   .menu-btn{border:none;border-radius:11px;cursor:pointer;background:linear-gradient(135deg,var(--acid),var(--acid-deep));
     color:#06120c;font-family:inherit;font-size:15px;font-weight:800;padding:11px 22px;transition:transform .07s}
