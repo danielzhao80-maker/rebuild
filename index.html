@@ -812,6 +812,14 @@
     <div class="menu-actions"><button class="menu-btn" id="closeStory">← Back</button></div>
   </div>
 
+  <!-- 🤖 the dealer mystery (Buckshot Roulette → Mechanical Shooter): Robert tells the boy what really happened -->
+  <div class="menu codex-panel" id="robertPanel" style="display:none">
+    <div class="menu-brand small"><h2>🤖 A MESSAGE <span>FROM ROBERT</span></h2>
+      <div class="sub" id="robertSub"></div></div>
+    <div class="cm-story" id="robertLine" style="min-height:4.5em;font-size:15px;line-height:1.5"></div>
+    <div class="menu-actions"><button class="menu-btn" id="robertNext">Next ▶</button></div>
+  </div>
+
   <!-- character detail card (opened from the codex) -->
   <div class="char-modal-wrap" id="charModal" style="display:none">
     <div class="char-modal">
@@ -3288,6 +3296,33 @@ function setMenuScene(on){
   if(bd) bd.classList.toggle('on', on);
   if(ov) ov.classList.toggle('menu-scene', on);
 }
+// 🤖 After the Buckshot Roulette secret (the dealer was a cyborg — 🤖 Mechanical Shooter), Robert tells the boy more, once.
+const ROBERT_STORY=[
+  '{boy}… I need to tell you something. The dealer from the roulette room — the one in the black hat.',
+  'I scanned what you shot off. That was never a man, {boy}. It was a machine, built to look like one.',
+  'Remember the Ashguard and the crystal? Now I know what they wanted it for: to power an army of machines.',
+  'The dealer was their scout. Every time it looked at that TV, it was sending them everything it saw.',
+  'But you found it out. With your Builder skills — and that little robot minion of yours — we can turn their machines against them.',
+  'So build, {boy}. Build a lot. Somewhere out there, one of their mechs is waiting… for a pilot. For you.',
+];
+const ROBERT_SEEN='rebuild_robert_mech_story';
+function robertStoryDue(){
+  let shot=false; try{ shot=window.ArcadeShop&&ArcadeShop.mechShooter?ArcadeShop.mechShooter():!!JSON.parse(localStorage.getItem('daniels-arcade-v1')||'{}').mechShooter; }catch(e){}
+  let seen=false; try{ seen=localStorage.getItem(ROBERT_SEEN)==='1'; }catch(e){}
+  return shot&&!seen;
+}
+function showRobertStory(){
+  if(!robertStoryDue()) return false;
+  let i=0; const panel=el('robertPanel');
+  const line=()=>{ el('robertLine').innerHTML='<b>'+(G.aiName||'Robert')+':</b> '+ROBERT_STORY[i].replace(/\{boy\}/g,G.boyName||'Daniel');
+    el('robertSub').textContent='About the dealer · '+(i+1)+' / '+ROBERT_STORY.length;
+    el('robertNext').textContent=i<ROBERT_STORY.length-1?'Next ▶':'← Back'; };
+  el('robertNext').onclick=()=>{ if(++i<ROBERT_STORY.length) return line();
+    try{ localStorage.setItem(ROBERT_SEEN,'1'); }catch(e){}
+    panel.style.display='none'; el('menuRoot').style.display=''; };
+  el('menuRoot').style.display='none'; panel.style.display=''; line();
+  return true;
+}
 function showMenu(){ G.running=false; G.paused=false;
   refreshMenu();
   el('pauseOverlay').style.display='none';
@@ -3295,6 +3330,7 @@ function showMenu(){ G.running=false; G.paused=false;
   el('codexPanel').style.display='none';
   el('overlay').classList.remove('hidden');
   setMenuScene(true);
+  showRobertStory();   // 🤖 (once, after the dealer mystery)
 }
 // ---- chapters: each is a titled group of 5 levels ----
 const CHAPTERS=[

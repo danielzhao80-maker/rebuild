@@ -119,6 +119,8 @@
       { id: "sb-mythic", name: "🌈 Mythic Finder", price: 0, secret: true, lockText: "🤫 Secret (Summoner Battles)" },
       { id: "sb-champion", name: "🏆 Summon Champion", price: 0, secret: true, lockText: "Summoner Battles: beat all 30 stages" },
       { id: "builder", name: "🏗️ Builder", price: 0, secret: true, lockText: "A secret on REBUILD's very last level… something big, next to a shop" },
+      { id: "mystery-solver", name: "🔍 Mystery Solver", price: 0, secret: true, lockText: "Buckshot Roulette: there's a window right next to the dealer…" },
+      { id: "mech-shooter", name: "🤖 Mechanical Shooter", price: 0, secret: true, lockText: "Buckshot Roulette: what is the dealer, really?" },
     ],
   };
 
@@ -575,7 +577,7 @@
   // account on this computer, "guest" when logged out) that nothing clears — not the Admin Panel's
   // Take away, not a reset, not a wiped save — and load() always puts it back.
   const ACHIEVEMENT_IDS = ["achilles", "champion", "comeback", "revenge", "dimension",
-    "ma-centurion", "ma-chicken", "rb-rebuilder", "rb-speedrun", "bs-untouchable", "bs-gambler", "tr-champ", "tr-sixes", "le-bookworm", "le-perfect", "ic-secrets", "sb-summoner", "sb-mythic", "sb-champion", "builder"];   // 🏅 (the game titles too)
+    "ma-centurion", "ma-chicken", "rb-rebuilder", "rb-speedrun", "bs-untouchable", "bs-gambler", "tr-champ", "tr-sixes", "le-bookworm", "le-perfect", "ic-secrets", "sb-summoner", "sb-mythic", "sb-champion", "builder", "mystery-solver", "mech-shooter"];   // 🏅 (the game titles too)
   function achKey() {
     let n = "guest";
     try { n = (JSON.parse(localStorage.getItem("daniels-arcade-account") || "null") || {}).name || "guest"; } catch {}
@@ -771,6 +773,23 @@
     return fresh;
   }
   const builderSecret = () => { try { return !!load().builderSecret; } catch { return false; } };
+  // 🔍 THE DEALER MYSTERY (Buckshot Roulette): shoot the window → he stares at you and the TV → shoot his hat → a cyborg!
+  // unlockMystery: 🔍 Mystery Solver + `robotMinion` (Monster Attack!'s 🤖 Robot Minion pet). unlockMechShooter (shoot the
+  // cyborg head): 🤖 Mechanical Shooter + `mechShooter` (Robert's story in REBUILD; Monster Attack!'s mech). True the first time.
+  function unlockMystery() {
+    let fresh = false;
+    update((s) => { if (!s.robotMinion) fresh = true; s.robotMinion = true; });
+    earnTitle("mystery-solver", "🔍 MYSTERY SOLVER! The dealer is a cyborg — and a 🤖 Robot Minion joins you in Monster Attack!");
+    return fresh;
+  }
+  function unlockMechShooter() {
+    let fresh = false;
+    update((s) => { if (!s.mechShooter) fresh = true; s.mechShooter = true; });
+    earnTitle("mech-shooter", "🤖 MECHANICAL SHOOTER! A secret title — Robert in REBUILD wants to talk to you…");
+    return fresh;
+  }
+  const robotMinion = () => { try { return !!load().robotMinion; } catch { return false; } };
+  const mechShooter = () => { try { return !!load().mechShooter; } catch { return false; } };
   function earnTitle(id, msg) {
     const item = SHOP.Titles.find((i) => i.id === id); if (!item) return false;
     let fresh = false;
@@ -1204,7 +1223,7 @@
   };
 
   window.ArcadeShop = {
-    halloween, unlockBuilder, builderSecret,
+    halloween, unlockBuilder, builderSecret, unlockMystery, unlockMechShooter, robotMinion, mechShooter,
     SHOP, SLOT, SKIN_TABS, SECONDS_PER_COIN, RAINBOW,
     find, load, update, gameSkins, shareSkins, open, close, toast, registerCurrency, earnTitle,
     howToGet, ACHIEVEMENT_IDS, PUMPKIN_PARTS, pumpkinLook, pumpkinSVG, avatarHTML, setAvatarCustom,
