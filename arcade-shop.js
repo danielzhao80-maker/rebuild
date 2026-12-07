@@ -531,6 +531,7 @@
   function redeem(code) {
     const c = normCode(code);
     if (!c) return { ok: false, msg: "Type a code first." };
+    const botCode = redeemBotCode(c); if (botCode) return botCode;   // 🔑 (a bot's secret code)
     if (!(c in CODES)) return { ok: false, msg: `❌ "${c}" isn't a code.` };
     let fresh = false;
     update((s) => {
@@ -746,7 +747,14 @@
   .as-code .found{color:var(--as-muted);font-size:.85rem}
   .as-toast{position:fixed;left:50%;bottom:24px;z-index:2147483001;transform:translate(-50%,140px);transition:transform .35s cubic-bezier(.2,1.4,.4,1);
     background:#ffd24a;color:#0d0b1a;font:900 1rem system-ui,sans-serif;padding:12px 20px;border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.4)}
-  .as-toast.show{transform:translate(-50%,0)}`;
+  .as-toast.show{transform:translate(-50%,0)}
+  .as-botcode{position:fixed;inset:0;z-index:2147483002;display:flex;align-items:center;justify-content:center;background:rgba(5,10,20,.55);font-family:system-ui,sans-serif}
+  .as-bc-card{background:linear-gradient(160deg,#14233a,#0b1422);color:#e8f0fa;border:2px solid #4fd1ff;border-radius:18px;padding:18px 20px;width:min(360px,calc(100vw - 32px));text-align:center;box-shadow:0 0 30px #4fd1ff55}
+  .as-bc-emo{font-size:52px;line-height:1.1}.as-bc-t{font-weight:800;font-size:18px;margin:4px 0}
+  .as-bc-say{font-style:italic;color:#9fc3e6;font-size:14px;margin-bottom:10px}
+  .as-bc-row{display:flex;gap:8px}.as-bc-code{flex:1;min-width:0;font:700 18px ui-monospace,monospace;letter-spacing:1px;text-align:center;padding:8px;border-radius:10px;border:1px dashed #ffd86a;background:#08101c;color:#ffd86a;user-select:all;-webkit-user-select:all}
+  .as-bc-copy,.as-bc-ok{border:0;border-radius:10px;padding:8px 14px;font-weight:800;cursor:pointer;background:#4fd1ff;color:#06202e}
+  .as-bc-ok{margin-top:12px;background:#2b3d57;color:#e8f0fa;width:100%}.as-bc-sub{font-size:12px;color:#8fa3bd;margin-top:8px}`;
 
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   let styled = false;
@@ -786,21 +794,22 @@
   function unlockMechShooter() {
     let fresh = false;
     update((s) => { if (!s.mechShooter) fresh = true; s.mechShooter = true; });
+    foundBot("dealer");   // 🔑 (the dealer tells you his code)
     earnTitle("mech-shooter", "🤖 MECHANICAL SHOOTER! A secret title — Robert in REBUILD wants to talk to you…");
     return fresh;
   }
   // 🤖 THE BOT HUNT: robots have infiltrated every game. Tell Robert in REBUILD about the Builder Bot (rename him "speak"
   // to get the 💬 bubble) and he shows you the gem and gives you the mission: find them all → 🕵️ Bot Hunter.
   const BOTS = [
-    { id: "dealer", emoji: "🎩", name: "The Dealer", game: "Buckshot Roulette", hint: "Shoot the window, the TV, his hat… and then his head." },
-    { id: "builderbot", emoji: "🤖", name: "Builder Bot", game: "Summoner Battles", hint: "The 👷 Master Builder sometimes builds a robot. Click it right after it sparks." },
-    { id: "roofbot", emoji: "📡", name: "Roof Bot", game: "Monster Attack!", hint: "Something is beeping on a rooftop. Jump onto a low roof (Field of Wheat, the Builder's Yard…) and stay up there." },
-    { id: "palmbot", emoji: "🌴", name: "Palm Bot", game: "Island Clash", hint: "One palm tree on your island isn't a palm tree. Tap it 10 times." },
-    { id: "radiobot", emoji: "📻", name: "Radio Bot", game: "REBUILD", hint: "Say \"beep boop\" to Robert in the 💬 bubble." },
-    { id: "arcadebot", emoji: "🕹️", name: "Arcade Bot", game: "Daniel's Arcade", hint: "Click the big arcade title 7 times." },
-    { id: "eggbot", emoji: "🥚", name: "Egg Bot", game: "Summoner Battles", hint: "One egg is ticking. Tap the egg picture (not Buy) 5 times." },
+    { id: "dealer", code: "TV-SIGNAL-404", emoji: "🎩", name: "The Dealer", game: "Buckshot Roulette", hint: "Shoot the window, the TV, his hat… and then his head." },
+    { id: "builderbot", code: "BRICK-BOT-360", emoji: "🤖", name: "Builder Bot", game: "Summoner Battles", hint: "The 👷 Master Builder sometimes builds a robot. Click it right after it sparks." },
+    { id: "roofbot", code: "ANTENNA-77", emoji: "📡", name: "Roof Bot", game: "Monster Attack!", hint: "Something is beeping on a rooftop. Jump onto a low roof (Field of Wheat, the Builder's Yard…) and stay up there." },
+    { id: "palmbot", code: "COCONUT-CPU-10", emoji: "🌴", name: "Palm Bot", game: "Island Clash", hint: "One palm tree on your island isn't a palm tree. Tap it 10 times." },
+    { id: "radiobot", code: "STATIC-FM-99", emoji: "📻", name: "Radio Bot", game: "REBUILD", hint: "Say \"beep boop\" to Robert in the 💬 bubble." },
+    { id: "arcadebot", code: "INSERT-COIN-7", emoji: "🕹️", name: "Arcade Bot", game: "Daniel's Arcade", hint: "Click the big arcade title 7 times." },
+    { id: "eggbot", code: "TICK-TOCK-555", emoji: "🥚", name: "Egg Bot", game: "Summoner Battles", hint: "One egg is ticking. Tap the egg picture (not Buy) 5 times." },
   ];
-  const BOT_HUNTER_COINS = 5;
+  const BOT_HUNTER_COINS = 5, BOT_CODE_COINS = 1;
   function botsFound(save = load()) {
     const got = new Set(save.bots || []);
     if (save.mechShooter) got.add("dealer");
@@ -817,13 +826,51 @@
     update((s) => { s.botMission = true; });
     botHunterCheck();
   }
-  /** A game found one of its hidden bots. True the first time. */
+  /** A game found one of its hidden bots: it tells you its 🔑 secret code (every time). True the first time. */
   function foundBot(id) {
     const bot = BOTS.find((b) => b.id === id); if (!bot) return false;
     let fresh = false;
     update((s) => { const have = botsFound(s); if (have.includes(id)) return; s.bots = [...have, id]; fresh = true; });
-    if (fresh && !botHunterCheck()) toast(`${bot.emoji} BOT FOUND: ${bot.name}! (${botsFound().length} / ${BOTS.length})` + (botMission() ? "" : " — tell Robert in REBUILD…"));
+    showBotCode(bot, fresh);
+    if (fresh) botHunterCheck();
     return fresh;
+  }
+  // 🔑 Each bot's code works ONCE (+🪙 1) — in Robert's 💬 bubble in REBUILD or in the arcade's 🎁 Codes box. → result or null.
+  function redeemBotCode(c) {
+    const bot = BOTS.find((b) => normCode(b.code) === c); if (!bot) return null;
+    let fresh = false;
+    update((s) => { s.botCodes = s.botCodes || []; if (s.botCodes.includes(bot.id)) return; s.botCodes.push(bot.id); s.coins += BOT_CODE_COINS; fresh = true; });
+    return fresh ? { ok: true, coins: BOT_CODE_COINS, bot: bot.id, msg: `${bot.emoji} ${bot.name}'s secret code: +🪙 ${BOT_CODE_COINS}!` }
+      : { ok: false, bot: bot.id, msg: `You already used ${bot.name}'s code.` };
+  }
+  // The bot's message: its code in a box with a 📋 Copy button.
+  let botBox;
+  function showBotCode(bot, fresh) {
+    if (typeof document === "undefined" || !document.body) return null;
+    style();
+    if (botBox) botBox.remove();
+    botBox = document.createElement("div"); botBox.className = "as-botcode";
+    const n = botsFound().length;
+    botBox.innerHTML = `<div class="as-bc-card"><div class="as-bc-emo">${bot.emoji}</div>
+      <div class="as-bc-t">${fresh ? "🤖 BOT FOUND!" : "🤖 You found him again!"} ${bot.name}</div>
+      <div class="as-bc-say">"BZZT… you found me. Here is my secret code — don't tell the other bots."</div>
+      <div class="as-bc-row"><input class="as-bc-code" readonly value="${bot.code}"><button class="as-bc-copy">📋 Copy</button></div>
+      <div class="as-bc-sub">Paste it to Robert (💬 Speak in REBUILD) or in the arcade's 🎁 Codes · 🤖 ${n} / ${BOTS.length} bots${botMission() ? "" : " — tell Robert in REBUILD…"}</div>
+      <button class="as-bc-ok">OK</button></div>`;
+    document.body.appendChild(botBox);
+    const box = botBox, inp = box.querySelector(".as-bc-code"), btn = box.querySelector(".as-bc-copy");
+    btn.onclick = (e) => {
+      e.stopPropagation();
+      let done = false;
+      try { inp.focus(); inp.select(); done = document.execCommand && document.execCommand("copy"); } catch {}
+      try { if (navigator.clipboard) { navigator.clipboard.writeText(bot.code).catch(() => {}); done = true; } } catch {}
+      btn.textContent = done ? "✓ Copied!" : "Select it & copy";
+    };
+    const close = (e) => { if (e) e.stopPropagation(); box.remove(); if (botBox === box) botBox = null; };
+    box.querySelector(".as-bc-ok").onclick = close;
+    for (const ev of ["pointerdown", "mousedown", "click", "touchstart"]) box.addEventListener(ev, (e) => e.stopPropagation());
+    box.addEventListener("keydown", (e) => e.stopPropagation());
+    return box;
   }
   const robotMinion = () => { try { return !!load().robotMinion; } catch { return false; } };
   const mechShooter = () => { try { return !!load().mechShooter; } catch { return false; } };

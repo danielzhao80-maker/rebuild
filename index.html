@@ -3386,6 +3386,10 @@ function robertHear(text){
     const fresh=S&&S.foundBot('radiobot'); renderBotList();
     return '📻 <i>kssshhh… BEEP. BOOP.</i> …{boy}! The old radio in the corner just answered you. That\'s no radio — it\'s a <b>BOT</b>!'+(fresh?'':' (You already found that one.)');
   }
+  if(S&&S.redeem&&S.BOTS&&S.BOTS.some(b=>b.code.toLowerCase().replace(/[^a-z0-9]/g,'')===t.replace(/ /g,''))){   // 🔑 a bot's secret code
+    const r=S.redeem(text);
+    return (r.ok?'🔑 A bot\'s secret code! I\'m decoding it… '+r.msg:r.msg)+' Every code tells me more about their plan, {boy}.';
+  }
   if(/infiltrat|builder ?bot|blown|blew|cover|spy|invasion|bot/.test(t)){
     if(!S||!S.botsFound().includes('builderbot'))
       return 'A bot? Here? I don\'t believe it, {boy}… not without proof. Catch one blowing its cover first. <i>(Try Summoner Battles.)</i>';
