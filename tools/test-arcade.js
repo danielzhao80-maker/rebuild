@@ -26,7 +26,7 @@ const SHOP_JS = fs.readFileSync(path.join(R, "arcade-shop.js"), "utf8");
 const SAVE_KEY = "project-revive-save-v1", ARCADE_KEY = "daniels-arcade-v1", SKINS_KEY = "daniels-arcade-skins";
 const HOOK = "window.__hook={G,saveGame,loadGame,collectSave,draw,fireSkill,spawnUnit,startLevel,projectile," +
   "ARCADE_SKINS,ARCADE_AB,setPaused,update,updateUnit,updateBaseTurret,applyHit,computeSettlement,loop,victory,checkComeback," +
-  "checkBuilderSecret,shopAt,sx,cam,robertStoryDue,showRobertStory,ROBERT_STORY,robertHear,openSpeak,GEM_STORY};";
+  "checkBuilderSecret,shopAt,sx,cam,robertStoryDue,showRobertStory,ROBERT_STORY,robertHear,openSpeak,GEM_STORY,startBotWar,gameOver,TYPES};";
 
 let pass = 0, fail = 0, section = "";
 const ok = (name, cond) => { if (cond) pass++; else { fail++; console.log(`  FAIL [${section}] ${name}`); } };
@@ -496,6 +496,30 @@ sect("🤖 Robert's story (after the dealer mystery)");
   ok("…his message opens, with the boy's name", d.getElementById("robertPanel").style.display === "" && /Daniel/.test(d.getElementById("robertLine").textContent) && /dealer/.test(d.getElementById("robertLine").textContent));
   for (let i = 0; i < r6.h.ROBERT_STORY.length; i++) d.getElementById("robertNext").click();
   ok("…" + r6.h.ROBERT_STORY.length + " lines, then back to the menu — once", d.getElementById("robertPanel").style.display === "none" && r6.h.robertStoryDue() === false);
+}
+
+sect("🤖 the Bot Invasion (after the bot hunt)");
+{
+  const r = start({ [SAVE_KEY]: GAME_SAVE, [ARCADE_KEY]: { coins: 5 } }), d = r.w.document, h = r.h;
+  const arc = () => JSON.parse(r.w.localStorage.getItem(ARCADE_KEY));
+  ok("no 🤖 Bot Invasion before the bot hunt", d.getElementById("openBotWar").style.display === "none" && h.startBotWar() === false && !h.G.botwar);
+  const sv = arc(); sv.botMission = true; sv.bots = r.w.ArcadeShop.BOTS.map((b) => b.id); r.w.localStorage.setItem(ARCADE_KEY, JSON.stringify(sv));
+  ok("…after it: you can start it", h.startBotWar() === true && h.G.botwar === true);
+  ok("…your base: 50 HP, their portal: 100", h.G.base === 50 && h.G.baseMax === 50 && h.G.foe === 100 && h.G.foeMax === 100);
+  const m = h.G.units.find((u) => u.master);
+  ok("…the 👾 Bot Master: double your own brute", m && m.bot && m.maxHp >= h.TYPES.brute.hp * 1.6 * 2);
+  const z = h.spawnUnit("sling", "zombie", 1500, 1), z0 = Math.round(h.TYPES.sling.hp * 0.6);
+  ok("…every bot has DOUBLE hp", z.bot && z.maxHp === z0 * 2, z.maxHp + " vs " + z0);
+  const s3 = arc(); s3.botWars = { ma: true, bs: true, sb: true }; r.w.localStorage.setItem(ARCADE_KEY, JSON.stringify(s3));
+  h.victory();
+  const k = arc();
+  ok("…the last of the 4: 👑 KING OF THE BOTS — title, 🤖 Bot Laser gun, 🤖 Bot Factory background, bot abilities", k.botKing === true && ["bot-king", "gun-bot-laser", "bg-bot-factory"].every((id) => k.owned.includes(id)) && r.w.ArcadeShop.botKing() === true);
+  ok("break their portal: 👾 BOT MASTER DEFEATED (counts for 👑 King of the Bots)", arc().botWars && arc().botWars.rb === true && !h.G.botwar && !h.G.bestGrade[50]);
+  h.startBotWar(); h.gameOver();
+  ok("…lose: THE BOTS WON (no grade, no story)", !h.G.botwar && !h.G.running);
+  ok("…losing one: 💥 Cannon Fodder", arc().owned.includes("cannon-fodder"));
+  h.startLevel(3);
+  ok("a normal level afterwards is normal again", !h.G.botwar && h.G.base > 50 && !h.spawnUnit("sling", "zombie", 1500, 1).bot);
 }
 
 sect("💬 Speak: rename Robert \"speak\" → secret codes → the gem + the bot hunt");

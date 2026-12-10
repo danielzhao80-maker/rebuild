@@ -122,6 +122,8 @@
       { id: "mystery-solver", name: "🔍 Mystery Solver", price: 0, secret: true, lockText: "Buckshot Roulette: there's a window right next to the dealer…" },
       { id: "mech-shooter", name: "🤖 Mechanical Shooter", price: 0, secret: true, lockText: "Buckshot Roulette: what is the dealer, really?" },
       { id: "bot-hunter", name: "🕵️ Bot Hunter", price: 0, secret: true, lockText: "Robert's mission: find every hidden bot in every game" },
+      { id: "bot-king", name: "👑 King of the Bots", price: 0, secret: true, lockText: "After the bot hunt: beat the 🤖 Bot Invasion in all 4 games" },
+      { id: "cannon-fodder", name: "💥 Cannon Fodder", price: 0, secret: true, lockText: "Lose a 🤖 Bot Invasion battle" },
     ],
   };
 
@@ -221,6 +223,9 @@
         { bullet: "#4ae3ff", glow: "#d6f8ff", trail: "#0a7fa8" },
         { bullet: "#b36bff", glow: "#ead6ff", trail: "#6a1fd6" },
       ] },
+    // 👑 King of the Bots (win the 🤖 Bot Invasion in all 4 games): electric robot-laser shots.
+    { id: "gun-bot-laser", name: "🤖 Bot Laser", price: 0, secret: true, lockText: "👑 King of the Bots",
+      skin: { rainbow: false, bullet: "#ff2d2d", glow: "#9ae6ff", trail: "#0a84ff" } },
   ];
   SHOP["Ability Skins"] = [
     { id: "ab-none", name: "Normal", price: 0 },
@@ -252,6 +257,9 @@
       skin: { sky: "#0b2a3a", fog: "#1f8a70", ground: "#dfeef5", light: "#7dffcf" } },
     { id: "bg-christmas-eve", name: "Christmas Eve", price: 0, secret: true, lockText: "Christmas Pass 50",
       skin: { sky: "#2a0f1e", fog: "#c0392b", ground: "#f5fbff", light: "#ffd27a" } },
+    // 👑 King of the Bots: the robots' factory — steel sky, red warning lights.
+    { id: "bg-bot-factory", name: "🤖 Bot Factory", price: 0, secret: true, lockText: "👑 King of the Bots",
+      skin: { sky: "#1c232b", fog: "#3d4a57", ground: "#2b3036", light: "#ff4d4d" } },
     { id: "bg-everything", name: "Every Background", price: 0, secret: true, cycleMs: 8000,
       skin: { sky: BG_SKINS[0][2], fog: BG_SKINS[0][3], ground: BG_SKINS[0][4], light: BG_SKINS[0][5] },
       cycle: BG_SKINS.map(([, , sky, fog, ground, light]) => ({ sky, fog, ground, light })) },
@@ -360,6 +368,9 @@
   const MEDIUM = "Finish the Medium Quest: find the invisible secret near where you start in Monster Attack!'s 🔮 Astral Temple world.";
   const HOW_TO_GET = {
     royal: OWNER_ONLY, royalcrown: OWNER_ONLY, owner: OWNER_ONLY,
+    "bot-king": "Find all 7 hidden bots (Robert's mission in REBUILD), then beat the 🤖 Bot Invasion in Monster Attack!, REBUILD, Buckshot Roulette and Summoner Battles.",
+    "gun-bot-laser": "👑 King of the Bots: beat the 🤖 Bot Invasion in all 4 games.", "bg-bot-factory": "👑 King of the Bots: beat the 🤖 Bot Invasion in all 4 games.",
+    "cannon-fodder": "Lose a 🤖 Bot Invasion battle (after Robert's bot hunt).",
     agent: ALL_CODES, "gun-codebreaker": ALL_CODES, "ab-agent": ALL_CODES, "bg-everything": ALL_CODES,
     oracle: MEDIUM, astral: MEDIUM, admin: ADMIN, vip: ADMIN,
     f2p: "Own every 🆓 FREE item in the shop — it unlocks by itself.",
@@ -579,7 +590,7 @@
   // account on this computer, "guest" when logged out) that nothing clears — not the Admin Panel's
   // Take away, not a reset, not a wiped save — and load() always puts it back.
   const ACHIEVEMENT_IDS = ["achilles", "champion", "comeback", "revenge", "dimension",
-    "ma-centurion", "ma-chicken", "rb-rebuilder", "rb-speedrun", "bs-untouchable", "bs-gambler", "tr-champ", "tr-sixes", "le-bookworm", "le-perfect", "ic-secrets", "sb-summoner", "sb-mythic", "sb-champion", "builder", "mystery-solver", "mech-shooter", "bot-hunter"];   // 🏅 (the game titles too)
+    "ma-centurion", "ma-chicken", "rb-rebuilder", "rb-speedrun", "bs-untouchable", "bs-gambler", "tr-champ", "tr-sixes", "le-bookworm", "le-perfect", "ic-secrets", "sb-summoner", "sb-mythic", "sb-champion", "builder", "mystery-solver", "mech-shooter", "bot-hunter", "bot-king", "cannon-fodder"];   // 🏅 (the game titles too)
   function achKey() {
     let n = "guest";
     try { n = (JSON.parse(localStorage.getItem("daniels-arcade-account") || "null") || {}).name || "guest"; } catch {}
@@ -822,6 +833,39 @@
     if (done) earnTitle("bot-hunter", `🕵️ BOT HUNTER! You found all ${BOTS.length} hidden bots! +🪙 ${BOT_HUNTER_COINS}`);
     return done;
   }
+  // 🤖 THE BOT INVASION: once every bot is found (and Robert gave you the mission), the bots and their 👾 BOT MASTER
+  // attack in 4 games. You are weak on purpose — the bots have DOUBLE: Monster Attack! & REBUILD 50 HP (bots 100),
+  // Buckshot Roulette 3 lives (bots 6), Summoner Battles 100 HP (bots 200). Lose one → 💥 Cannon Fodder.
+  // Beat all 4 → 👑 King of the Bots (+🪙 10), the 🤖 Bot Laser gun skin, the 🤖 Bot Factory background and a BOT
+  // ABILITY in 4 games (`botKing`): Monster Attack! 🤖 Call Bot Army · Buckshot 🤖 Bot Shot (3 damage) ·
+  // Island Clash 🤖 Bot Barricade · Summoner Battles 👑 the Bot King (summon him for free — and he summons bots).
+  const BOT_WARS = [
+    { id: "ma", game: "Monster Attack!", you: "50 HP", bots: "100 HP" },
+    { id: "rb", game: "REBUILD", you: "50 HP", bots: "100 HP" },
+    { id: "bs", game: "Buckshot Roulette", you: "3 lives", bots: "6 lives" },
+    { id: "sb", game: "Summoner Battles", you: "100 HP", bots: "200 HP" },
+  ];
+  const BOT_KING_COINS = 10, BOT_KING_ITEMS = ["bot-king", "gun-bot-laser", "bg-bot-factory"];
+  const botWarReady = (save = load()) => { try { return !!save.botMission && botsFound(save).length >= BOTS.length; } catch { return false; } };
+  const botWarsWon = (save = load()) => BOT_WARS.filter((w) => (save.botWars || {})[w.id]).map((w) => w.id);
+  /** A game's Bot Invasion was won. True the first time. */
+  function winBotWar(id) {
+    if (!BOT_WARS.some((w) => w.id === id)) return false;
+    let fresh = false, all = false;
+    update((s) => {
+      s.botWars = s.botWars || {}; if (s.botWars[id]) return; s.botWars[id] = true; fresh = true;
+      if (!s.botKing && BOT_WARS.every((w) => s.botWars[w.id])) {
+        s.botKing = true; s.coins += BOT_KING_COINS; all = true;
+        s.owned = [...new Set([...s.owned, ...BOT_KING_ITEMS])]; s.equipped.title = "bot-king";
+      }
+    });
+    if (all) toast(`👑 KING OF THE BOTS! +🪙 ${BOT_KING_COINS}, the 🤖 Bot Laser gun, the 🤖 Bot Factory background — and a BOT ABILITY in 4 games!`);
+    else if (fresh) toast(`🤖 BOT INVASION beaten in ${BOT_WARS.find((w) => w.id === id).game}! (${botWarsWon().length} / ${BOT_WARS.length})`);
+    return fresh;
+  }
+  /** A game's Bot Invasion was lost → 💥 Cannon Fodder (once). */
+  function loseBotWar() { return earnTitle("cannon-fodder", "💥 CANNON FODDER! The bots got you… a secret title. Try again!"); }
+  const botKing = () => { try { return !!load().botKing; } catch { return false; } };
   function startBotMission() {
     update((s) => { s.botMission = true; });
     botHunterCheck();
@@ -1307,7 +1351,7 @@
   };
 
   window.ArcadeShop = {
-    halloween, unlockBuilder, builderSecret, unlockMystery, unlockMechShooter, robotMinion, mechShooter, BOTS, foundBot, botsFound, botMission, startBotMission,
+    halloween, unlockBuilder, builderSecret, unlockMystery, unlockMechShooter, robotMinion, mechShooter, BOTS, foundBot, botsFound, botMission, startBotMission, BOT_WARS, botWarReady, botWarsWon, winBotWar, loseBotWar, botKing,
     SHOP, SLOT, SKIN_TABS, SECONDS_PER_COIN, RAINBOW,
     find, load, update, gameSkins, shareSkins, open, close, toast, registerCurrency, earnTitle,
     howToGet, ACHIEVEMENT_IDS, PUMPKIN_PARTS, pumpkinLook, pumpkinSVG, avatarHTML, setAvatarCustom,

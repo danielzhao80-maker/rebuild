@@ -726,6 +726,7 @@
     <div class="menu-actions">
       <button class="menu-btn ghost" id="openNames">✎ Names</button>
       <button class="menu-btn ghost" id="openSpeak" style="display:none">💬 Speak</button>
+      <button class="menu-btn ghost" id="openBotWar" style="display:none;border-color:#6fe0ff;color:#6fe0ff">🤖 Bot Invasion</button>
       <button class="menu-btn ghost" id="openUpgrades">⚙ Upgrades</button>
       <button class="menu-btn ghost" id="openCodex">📖 Word Codex</button>
       <button class="menu-btn ghost" id="openSettings">🎛 Settings</button>
@@ -1163,14 +1164,16 @@ function spawnUnit(key,team,wx,wy,opts){
     const lm=lvlMul(cloneLvl(key));
     hp=Math.round(hp*lm); dmg=Math.round(dmg*lm);
   }
-  else if(team==='zombie'){ hp=Math.round(hp*SWARM_HP); dmg=Math.round(dmg*SWARM_DMG); }
+  else if(team==='zombie'){ hp=Math.round(hp*SWARM_HP); dmg=Math.round(dmg*SWARM_DMG);
+    if(G.botwar){ hp*=2; dmg*=2; opts.bot=true; } }   // 🤖 the Bot Invasion: every bot has DOUBLE
   // give the unit its own def copy so per-team dmg doesn't mutate the shared TYPES
   const def=Object.assign({},t,{dmg});
   const u={id:UID++,type:key,team,def,x:wx,y:wy,hp,maxHp:hp,cool:0,
     role:t.role,dead:false,hitFlash:0,atk:0,bob:Math.random()*6,prodT:t.every||0,
     affixes:opts.affixes||[],                 // attached affix keys (mode B, later)
     baseCost:t.cost||0,                        // summon cost of the root
-    reviveCount:opts.reviveCount||0};          // how many times revived (×1.2 each)
+    reviveCount:opts.reviveCount||0,           // how many times revived (×1.2 each)
+    bot:!!opts.bot};
   // active skill: allies with a defined skill charge up over time, then can be tapped to fire
   if(team==='ally' && t.skill){ u.skillMax=SKILL_CHARGE_TIME; u.skillT=0; u.skillReady=false; }
   G.units.push(u);
@@ -1798,6 +1801,10 @@ function draw(t){
   }
   const order=[...G.units].sort((a,b)=>(a.y-b.y)||(a.x-b.x));
   for(const u of order)drawUnit(u,t);
+  if(G.botwar) for(const u of order) if(u.bot&&!u.dead){   // 🤖 the bots (and the 👾 Bot Master) wear their faces
+    ctx.font=(u.master?34:20)+'px serif'; ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.fillText(u.master?'👾':'🤖', sx(u.x,u.y), sy(u.y)-(u.master?92:62)*(u.sizeMul||1));
+  }
   // highlight valid affix targets while dragging an affix card
   if(G.dragCard&&G.dragCard.affix){
     const dragA=AFFIX[G.dragCard.affix];
@@ -3366,7 +3373,8 @@ function renderBotList(){
   const S=shop(), box=el('botList');
   if(!S||!S.BOTS||!S.botMission()){ box.innerHTML=''; return; }
   const got=S.botsFound();
-  box.innerHTML='<div class="bh">🕵️ MISSION: find all the bots — '+got.length+' / '+S.BOTS.length+'</div>'+
+  const war=S.botWarReady&&S.botWarReady()?'<div class="bh" style="color:#6fe0ff">🤖 THE BOT INVASION has begun! Beat the 👾 Bot Master in 4 games — '+S.botWarsWon().length+' / '+S.BOT_WARS.length+' (press 🤖 Bot Invasion)</div>':'';
+  box.innerHTML=war+'<div class="bh">🕵️ MISSION: find all the bots — '+got.length+' / '+S.BOTS.length+'</div>'+
     S.BOTS.map(b=>got.includes(b.id)?'<div class="bot">✅ '+b.emoji+' <b>'+b.name+'</b> <i>— '+b.game+'</i></div>'
       :'<div class="bot">❓ <b>???</b> <i>— '+b.game+' · '+b.hint+'</i></div>').join('');
 }
@@ -3422,6 +3430,7 @@ function robertHear(text){
   return 'Hmm… "'+String(text).slice(0,40).replace(/[<>&]/g,'')+'"? That doesn\'t mean anything to me.';
 }
 el('openSpeak').onclick=openSpeak;
+el('openBotWar').onclick=()=>startBotWar();
 el('speakSend').onclick=()=>{ const v=el('speakInput').value; el('speakInput').value=''; speakSay(robertHear(v)); };
 el('speakInput').addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); el('speakSend').onclick(); } e.stopPropagation(); });
 el('speakBack').onclick=()=>{ el('speakPanel').style.display='none'; el('menuRoot').style.display=''; };
@@ -3432,7 +3441,7 @@ function showMenu(){ G.running=false; G.paused=false;
   el('codexPanel').style.display='none';
   el('overlay').classList.remove('hidden');
   setMenuScene(true);
-  syncSpeak();
+  syncSpeak(); syncBotWar();
   showRobertStory();   // 🤖 (once, after the dealer mystery)
 }
 // ---- chapters: each is a titled group of 5 levels ----
@@ -3917,7 +3926,7 @@ el('resumeBtn').onclick=()=>setPaused(false);
 el('exitBtn').onclick=()=>{ resetBattle(); showMenu(); };
 
 function resetBattle(){
-  G.units=[];G.fx=[];G.floaters=[];G.nodes=[];G.reviveQueue=[];G.fallen=[];G.zones=[];
+  G.units=[];G.fx=[];G.floaters=[];G.nodes=[];G.reviveQueue=[];G.fallen=[];G.zones=[];G.botwar=false;
   G.boxes=Array(G.wordSlots).fill('');G.hand=[];G.cooldown={};G.dragCard=null;
   G.prodTimer=0;G._regenT=0;G.energySpent=0;G.enemyPower=0;G.lostUnits=0;G._lastGold=undefined;
   G.trayLocked=false;G.teachSeq=null;G.teachPos=0;G.teachSpell=null;
@@ -4801,13 +4810,41 @@ function avatarFor(who){
   return ({boy:boyAvatar, ai:aiAvatar, okafor:okaforAvatar, dad:dadAvatar,
            mom:momAvatar, sister:sisterAvatar})[who] || boyAvatar;
 }
-function victory(){G.running=false;sfx('unlock');checkComeback();halloweenWinCandy();titleOnWin();
+function victory(){ if(G.botwar) return botWarWin();
+  G.running=false;sfx('unlock');checkComeback();halloweenWinCandy();titleOnWin();
   const s=computeSettlement(); G.shards+=s.shards;
   const lv=G.level||1, order={D:0,C:1,B:2,A:3,S:4};
   if(!G.bestGrade[lv] || order[s.grade]>order[G.bestGrade[lv]]){ G.bestGrade[lv]=s.grade; s.isNewBest=true; }
   autoSave();
   // play the post-level story beat (if any) BEFORE the settlement screen
   startDialogue(lv, ()=>settlementScreen(s), {skippable:true});
+}
+// ---- 🤖 THE BOT INVASION: once every hidden bot is found, the bots attack the bunker. Your base has 50 HP, their
+// portal 100 — and every bot has DOUBLE (hp and damage). Their 👾 BOT MASTER has double YOUR best brute.
+const BOT_WAR_HP=[50,100];
+const botWarReady=()=>{ try{ return !!(window.ArcadeShop&&ArcadeShop.botWarReady&&ArcadeShop.botWarReady()); }catch(e){ return false; } };
+function syncBotWar(){ const b=el('openBotWar'); if(b) b.style.display=botWarReady()?'':'none'; }
+function startBotWar(force){
+  if(!force&&!botWarReady()){ toast('🤖 Find all the hidden bots first (💬 Speak to '+(G.aiName||'Robert')+')'); return false; }
+  el('overlay').classList.add('hidden'); initAudio();
+  startLevel(50);
+  G.botwar=true; G.baseMax=BOT_WAR_HP[0]; G.base=BOT_WAR_HP[0]; G.minBase=G.base; G.foe=BOT_WAR_HP[1]; G.foeMax=BOT_WAR_HP[1];
+  const m=spawnUnit('brute','zombie',FOE_BASE_X-60,BASE_LANE,{});   // 👾 the Bot Master: double your own brute
+  if(m){ const mine=Math.round(TYPES.brute.hp*1.6*lvlMul(cloneLvl('brute'))); m.hp=m.maxHp=mine*2; m.def.dmg=Math.round(TYPES.brute.dmg*1.5*lvlMul(cloneLvl('brute'))*2); m.master=true; m.sizeMul=1.5; }
+  bigBanner('🤖 THE BOT INVASION','Your base: 50 HP · their portal: 100 · every bot has DOUBLE');
+  aiSay('{boy}, they found the bunker! The <b>👾 Bot Master</b> is leading them. Break their portal before they break us!'.replace(/\{boy\}/g,G.boyName||'Daniel'));
+  updateHUD(); return true;
+}
+function botWarWin(){
+  G.running=false; G.botwar=false; sfx('unlock');
+  try{ window.ArcadeShop&&ArcadeShop.winBotWar&&ArcadeShop.winBotWar('rb'); }catch(e){}
+  G.shards+=100; autoSave();
+  resultScreen('👾 BOT MASTER DEFEATED','#6fe0ff','The bots fall silent. The gem is safe — for now.','The Bot Invasion is stopped in REBUILD · <b>+100 🔷</b>');
+}
+function botWarLose(){
+  G.running=false; G.botwar=false;
+  try{ window.ArcadeShop&&ArcadeShop.loseBotWar&&ArcadeShop.loseBotWar('rb'); }catch(e){}   // 💥 Cannon Fodder
+  resultScreen('THE BOTS WON','#ff6b5e','The Bot Master takes the bunker…','Every bot has double. Level up your clones in ⚙ Upgrades and try again!');
 }
 function settlementScreen(s){
   const ov=el('overlay');
@@ -4847,7 +4884,8 @@ function titleOnWin(){
   if(n>=10) earn('rb-rebuilder','🏗️ MASTER REBUILDER! 10 levels won — title unlocked!');
   if((G.time||0)>0 && G.time<60) earn('rb-speedrun','⏱️ SPEEDRUNNER! A level won in under a minute — a secret title!');
 }
-function gameOver(){G.running=false;
+function gameOver(){ if(G.botwar) return botWarLose();
+  G.running=false;
   // even in defeat, you salvage some Core Shards for the enemies you did defeat
   const salvage = Math.max(2, Math.min(12, Math.round(G.enemyPower/40)));
   G.shards += salvage;
