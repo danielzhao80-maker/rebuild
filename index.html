@@ -4822,10 +4822,11 @@ function victory(){ if(G.botwar) return botWarWin();
 // ---- 🤖 THE BOT INVASION: once every hidden bot is found, the bots attack the bunker. Your base has 50 HP, their
 // portal 100 — and every bot has DOUBLE (hp and damage). Their 👾 BOT MASTER has double YOUR best brute.
 const BOT_WAR_HP=[50,100];
-const botWarReady=()=>{ try{ return !!(window.ArcadeShop&&ArcadeShop.botWarReady&&ArcadeShop.botWarReady()); }catch(e){ return false; } };
+const botWarReady=()=>{ try{ return !!(window.ArcadeShop&&ArcadeShop.botWarOpen&&ArcadeShop.botWarOpen('rb')); }catch(e){ return false; } };   // (one time only)
+const botWarDone=()=>{ try{ return ArcadeShop.botWarsWon().includes('rb'); }catch(e){ return false; } };
 function syncBotWar(){ const b=el('openBotWar'); if(b) b.style.display=botWarReady()?'':'none'; }
 function startBotWar(force){
-  if(!force&&!botWarReady()){ toast('🤖 Find all the hidden bots first (💬 Speak to '+(G.aiName||'Robert')+')'); return false; }
+  if(!force&&!botWarReady()){ toast(botWarDone()?'👾 You already beat the Bot Invasion here — it was one time only!':'🤖 Find all the hidden bots first (💬 Speak to '+(G.aiName||'Robert')+')'); return false; }
   el('overlay').classList.add('hidden'); initAudio();
   startLevel(50);
   G.botwar=true; G.baseMax=BOT_WAR_HP[0]; G.base=BOT_WAR_HP[0]; G.minBase=G.base; G.foe=BOT_WAR_HP[1]; G.foeMax=BOT_WAR_HP[1];

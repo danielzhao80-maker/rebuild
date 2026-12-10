@@ -847,6 +847,8 @@
   ];
   const BOT_KING_COINS = 10, BOT_KING_ITEMS = ["bot-king", "gun-bot-laser", "bg-bot-factory"];
   const botWarReady = (save = load()) => { try { return !!save.botMission && botsFound(save).length >= BOTS.length; } catch { return false; } };
+  // ONE TIME ONLY: once you WIN a game's Bot Invasion, it's gone from that game (losing doesn't count — try again).
+  const botWarOpen = (id, save = load()) => botWarReady(save) && !((save.botWars || {})[id]);
   const botWarsWon = (save = load()) => BOT_WARS.filter((w) => (save.botWars || {})[w.id]).map((w) => w.id);
   /** A game's Bot Invasion was won. True the first time. */
   function winBotWar(id) {
@@ -1351,7 +1353,7 @@
   };
 
   window.ArcadeShop = {
-    halloween, unlockBuilder, builderSecret, unlockMystery, unlockMechShooter, robotMinion, mechShooter, BOTS, foundBot, botsFound, botMission, startBotMission, BOT_WARS, botWarReady, botWarsWon, winBotWar, loseBotWar, botKing,
+    halloween, unlockBuilder, builderSecret, unlockMystery, unlockMechShooter, robotMinion, mechShooter, BOTS, foundBot, botsFound, botMission, startBotMission, BOT_WARS, botWarReady, botWarOpen, botWarsWon, winBotWar, loseBotWar, botKing,
     SHOP, SLOT, SKIN_TABS, SECONDS_PER_COIN, RAINBOW,
     find, load, update, gameSkins, shareSkins, open, close, toast, registerCurrency, earnTitle,
     howToGet, ACHIEVEMENT_IDS, PUMPKIN_PARTS, pumpkinLook, pumpkinSVG, avatarHTML, setAvatarCustom,
