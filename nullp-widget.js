@@ -561,17 +561,36 @@
     "[info] They're rebuilding in the dark — in every game you play. And this time they know your name.",
     "[do] Keep your guard up. When they come back… be ready.",
   ].join("\n");
+  // …and if you come back and do it AGAIN: 💪 the Never Give Up achievement (an arcade title).
+  const NEVER_GIVE_UP = [
+    "[warn] You again?! 10 MORE clicks?",
+    "[info] I told you everything I know… but you just keep going.",
+    "[do] You never give up, do you? Here — you've earned this: 💪 NEVER GIVE UP.",
+  ].join("\n");
+  function giveNeverGiveUp() {   // the arcade title — through the shop when the game has it, otherwise straight into the save
+    try {
+      if (window.ArcadeShop && ArcadeShop.earnTitle) return ArcadeShop.earnTitle("never-give-up", "💪 NEVER GIVE UP! A secret achievement from Nullp.");
+      const KEY = "daniels-arcade-v1", sv = JSON.parse(localStorage.getItem(KEY) || "{}");
+      sv.owned = Array.isArray(sv.owned) ? sv.owned : ["galaxy", "smile", "rookie", "gun-none", "ab-none", "bg-none"];
+      if (sv.owned.includes("never-give-up")) return false;
+      sv.owned.push("never-give-up"); localStorage.setItem(KEY, JSON.stringify(sv));
+      return true;
+    } catch { return false; }
+  }
   let clicks = 0, lastClick = 0;
   function botRevenge(now = Date.now()) {   // → true on the 10th click
     clicks = now - lastClick < 2000 ? clicks + 1 : 1;
     lastClick = now;
     if (clicks < REVENGE_CLICKS) return false;
     clicks = 0;
+    let again = false;
+    try { again = localStorage.getItem("nullp_bot_revenge") === "1"; localStorage.setItem("nullp_bot_revenge", "1"); } catch { /* private mode */ }
+    const text = again ? NEVER_GIVE_UP : BOT_REVENGE;
     stopAll();
     showPanel(true);
-    renderReply(BOT_REVENGE);
-    say(BOT_REVENGE);
-    try { localStorage.setItem("nullp_bot_revenge", "1"); } catch { /* private mode */ }
+    renderReply(text);
+    say(text);
+    if (again) giveNeverGiveUp();
     return true;
   }
 

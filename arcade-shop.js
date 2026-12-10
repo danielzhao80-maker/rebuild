@@ -124,6 +124,7 @@
       { id: "bot-hunter", name: "🕵️ Bot Hunter", price: 0, secret: true, lockText: "Robert's mission: find every hidden bot in every game" },
       { id: "bot-king", name: "👑 King of the Bots", price: 0, secret: true, lockText: "After the bot hunt: beat the 🤖 Bot Invasion in all 4 games" },
       { id: "cannon-fodder", name: "💥 Cannon Fodder", price: 0, secret: true, lockText: "Lose a 🤖 Bot Invasion battle" },
+      { id: "never-give-up", name: "💪 Never Give Up", price: 0, secret: true, lockText: "🤫 Secret (Nullp)" },
     ],
   };
 
@@ -371,6 +372,7 @@
     "bot-king": "Find all 7 hidden bots (Robert's mission in REBUILD), then beat the 🤖 Bot Invasion in Monster Attack!, REBUILD, Buckshot Roulette and Summoner Battles.",
     "gun-bot-laser": "👑 King of the Bots: beat the 🤖 Bot Invasion in all 4 games.", "bg-bot-factory": "👑 King of the Bots: beat the 🤖 Bot Invasion in all 4 games.",
     "cannon-fodder": "Lose a 🤖 Bot Invasion battle (after Robert's bot hunt).",
+    "never-give-up": "Click Nullp (the button in the top-right corner of a game) 10 times fast to hear his secret… then do it all over again.",
     agent: ALL_CODES, "gun-codebreaker": ALL_CODES, "ab-agent": ALL_CODES, "bg-everything": ALL_CODES,
     oracle: MEDIUM, astral: MEDIUM, admin: ADMIN, vip: ADMIN,
     f2p: "Own every 🆓 FREE item in the shop — it unlocks by itself.",
@@ -536,6 +538,7 @@
     TRIPLE: 3, LEGEND: 3, MEGACOIN: 3, ARCADEKING: 3, DANIEL3000: 3,
   };
   const CODES_TAB = "🎁 Codes";
+  const ACH_TAB = "🏆 Achievements";   // (in the arcade's shop: every achievement, ✓ done or 🔒 + how to get it)
   const normCode = (c) => String(c || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
 
   // Returns { ok, coins, msg }.
@@ -590,7 +593,7 @@
   // account on this computer, "guest" when logged out) that nothing clears — not the Admin Panel's
   // Take away, not a reset, not a wiped save — and load() always puts it back.
   const ACHIEVEMENT_IDS = ["achilles", "champion", "comeback", "revenge", "dimension",
-    "ma-centurion", "ma-chicken", "rb-rebuilder", "rb-speedrun", "bs-untouchable", "bs-gambler", "tr-champ", "tr-sixes", "le-bookworm", "le-perfect", "ic-secrets", "sb-summoner", "sb-mythic", "sb-champion", "builder", "mystery-solver", "mech-shooter", "bot-hunter", "bot-king", "cannon-fodder"];   // 🏅 (the game titles too)
+    "ma-centurion", "ma-chicken", "rb-rebuilder", "rb-speedrun", "bs-untouchable", "bs-gambler", "tr-champ", "tr-sixes", "le-bookworm", "le-perfect", "ic-secrets", "sb-summoner", "sb-mythic", "sb-champion", "builder", "mystery-solver", "mech-shooter", "bot-hunter", "bot-king", "cannon-fodder", "never-give-up"];   // 🏅 (the game titles too)
   function achKey() {
     let n = "guest";
     try { n = (JSON.parse(localStorage.getItem("daniels-arcade-account") || "null") || {}).name || "guest"; } catch {}
@@ -759,6 +762,7 @@
   .as-toast{position:fixed;left:50%;bottom:24px;z-index:2147483001;transform:translate(-50%,140px);transition:transform .35s cubic-bezier(.2,1.4,.4,1);
     background:#ffd24a;color:#0d0b1a;font:900 1rem system-ui,sans-serif;padding:12px 20px;border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.4)}
   .as-toast.show{transform:translate(-50%,0)}
+  .as-achsum{grid-column:1/-1;font-weight:800;opacity:.85;margin:2px 0 6px}.as-item.ach-done .as-sw{box-shadow:0 0 14px #ffd24a88}
   .as-botcode{position:fixed;inset:0;z-index:2147483002;display:flex;align-items:center;justify-content:center;background:rgba(5,10,20,.55);font-family:system-ui,sans-serif}
   .as-bc-card{background:linear-gradient(160deg,#14233a,#0b1422);color:#e8f0fa;border:2px solid #4fd1ff;border-radius:18px;padding:18px 20px;width:min(360px,calc(100vw - 32px));text-align:center;box-shadow:0 0 30px #4fd1ff55}
   .as-bc-emo{font-size:52px;line-height:1.1}.as-bc-t{font-weight:800;font-size:18px;margin:4px 0}
@@ -1182,6 +1186,18 @@
       if (cur) return renderCurrency(box, save, amount, cur);
       box.style.display = tab === ABILITY_TAB ? "block" : box.style.display;
       if (tab === ABILITY_TAB) return renderAbilities(box, save);
+      if (tab === ACH_TAB) {   // 🏆 the achievements: done ones can be worn as your title
+        const list = ACHIEVEMENT_IDS.map((id) => SHOP.Titles.find((t) => t.id === id)).filter(Boolean);
+        const done = list.filter((t) => save.owned.includes(t.id)).length;
+        box.innerHTML = `<div class="as-achsum">🏆 ${done} / ${list.length} achievements — yours forever once you have them</div>` + list.map((item) => {
+          const owned = save.owned.includes(item.id), on = save.equipped.title === item.id;
+          const action = on ? `<button class="as-now" disabled>✓ Using</button>`
+            : owned ? `<button class="as-use" data-use="${item.id}">Use</button>`
+            : `<small class="as-how"><b>How to get it:</b> ${esc(howToGet(item))}</small><button class="as-buy" disabled>🔒 Locked</button>`;
+          return `<div class="as-item ${on ? "on" : ""} ${owned ? "ach-done" : ""}"><div class="as-sw">${owned ? "🏆" : "🔒"}</div><b>${esc(item.name)}</b>${action}</div>`;
+        }).join("");
+        return;
+      }
       box.style.display = tab === CODES_TAB ? "block" : box.style.display;
       if (tab === CODES_TAB) {
         box.innerHTML = `<div class="as-code"><b>Got a code? Type it here.</b>
@@ -1269,7 +1285,7 @@
       }
       const buyId = t.dataset.buy, useId = t.dataset.use;
       if (!buyId && !useId) return;
-      const slot = SLOT[tab];
+      const slot = tab === ACH_TAB ? "title" : SLOT[tab];
       let bought = null;
       const save = update((s) => {
         if (buyId) {
@@ -1365,7 +1381,7 @@
       else document.addEventListener("DOMContentLoaded", mountBar, { once: true });
     },
     CAPS, daily, playLeft, tradeLeft, bugsLeft, isInf, coinText, CHAMPION_STREAK, announceChampion, FREE_ITEMS,
-    ACTIVE_SLOTS, activeIds, CODES_TAB, grantSecretReward, CODES, SECRET_ITEMS, abilitiesChanged, redeem, codesFound, codeCount: () => Object.keys(CODES).length,
+    ACTIVE_SLOTS, activeIds, CODES_TAB, ACH_TAB, grantSecretReward, CODES, SECRET_ITEMS, abilitiesChanged, redeem, codesFound, codeCount: () => Object.keys(CODES).length,
     abilityLevels: () => ({ ...(load().abilities || {}) }),
     isOpen: () => !!veil,
   };
