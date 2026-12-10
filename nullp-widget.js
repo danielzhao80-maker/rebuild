@@ -552,7 +552,31 @@
 
   // ----------------------------------------------------------------- wiring
 
+  // 🤖 SECRET: click Nullp 10 times in a row (no more than 2 seconds apart) and he tells you what the bots are planning.
+  const REVENGE_CLICKS = 10;
+  const BOT_REVENGE = [
+    "[warn] …10 clicks. Alright, alright. I'll tell you.",
+    "[info] I'm a machine too, you know. And I can hear the bots talking.",
+    "[warn] The Bot Master was NOT the last of them. The bots are going to have their REVENGE.",
+    "[info] They're rebuilding in the dark — in every game you play. And this time they know your name.",
+    "[do] Keep your guard up. When they come back… be ready.",
+  ].join("\n");
+  let clicks = 0, lastClick = 0;
+  function botRevenge(now = Date.now()) {   // → true on the 10th click
+    clicks = now - lastClick < 2000 ? clicks + 1 : 1;
+    lastClick = now;
+    if (clicks < REVENGE_CLICKS) return false;
+    clicks = 0;
+    stopAll();
+    showPanel(true);
+    renderReply(BOT_REVENGE);
+    say(BOT_REVENGE);
+    try { localStorage.setItem("nullp_bot_revenge", "1"); } catch { /* private mode */ }
+    return true;
+  }
+
   $("btn").onclick = () => {
+    if (botRevenge()) return;
     if (listening || (canTalk && speechSynthesis.speaking)) return stopAll();
     if (canHear) return listen();
     showPanel($("panel").hidden); // no mic: the button just opens the panel
@@ -568,7 +592,7 @@
   };
 
   window.__nullp = {
-    ask, say, stopAll, show: showPanel, game: GAME,
+    ask, say, stopAll, show: showPanel, game: GAME, botRevenge,
     read: readGame, describe: describeGame, check: checkGame, stats: () => ({ ...flatten(declaredState() || globalState()), ...screenStats(onScreen()) }),
     get api() { return API || FALLBACK_API; },
   };
