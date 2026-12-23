@@ -243,9 +243,68 @@
     return true;
   }
 
+  // 💘 Valentine's (1 – 21 Feb): say "cupid" to Nullp and Monster Attack! opens 💘 Lovers' Lane (straight to Cupid
+  // in the Heart Castle; beat her to double your hearts — once a Valentine's). Same force switch as above.
+  function valentineOn(d = new Date()) {
+    try {
+      const f = localStorage.getItem("monster_attack_event_force");
+      if (f === "off") return false;
+      if (f) return f === "valentine";
+    } catch {}
+    return d.getMonth() === 1 && d.getDate() <= 21;
+  }
+  function cupidCheck(question) {
+    if (!/\bcupid\b/i.test(question) || !valentineOn()) return false;
+    const key = "monster_attack_vl_cupid_" + new Date().getFullYear();
+    let had = false;
+    try { had = localStorage.getItem(key) === "1"; localStorage.setItem(key, "1"); } catch {}
+    $("you").textContent = `“${question.trim()}”`;
+    $("you").hidden = false;
+    renderReply(had
+      ? "[info] 💘 Cupid already heard you! Lovers' Lane is open — Monster Attack! → Worlds → 💘"
+      : "[info] 💘 You called Cupid! 💘 Lovers' Lane is open in Monster Attack! → Worlds. Ride straight to the Heart Castle and beat Cupid to DOUBLE your 💖 hearts (once this Valentine's)!");
+    showPanel(true);
+    return true;
+  }
+
+  // 🌸 ☀️ 🍂 The seasons have secret words too: "blossom" (20 Mar – 30 Apr) opens 🌷 Tulip Trail, "sunbeam"
+  // (20 Jun – 31 Jul) opens 🏖️ Sunset Boardwalk and "hoedown" (22 Sep – 7 Nov) opens 🌽 Cornfield Road — straight
+  // to the season's boss; beat it to double your petals / shells / acorns, once a year. Same switches as above
+  // (in October, with Halloween on too, the harvest has to be the event you picked).
+  const SEASON_WORDS = [
+    { id: "spring", key: "sf", word: /\bblossom\b/i, emoji: "🌸", name: "Spring Fling", boss: "Blossom the Bunny", road: "🌷 Tulip Trail", castle: "Flower Castle", cur: "🌸 petals",
+      on: (d) => (d.getMonth() === 2 && d.getDate() >= 20) || d.getMonth() === 3 },
+    { id: "summer", key: "ss", word: /\bsunbeam\b/i, emoji: "☀️", name: "Summer Solstice", boss: "Sunbeam the Dragon", road: "🏖️ Sunset Boardwalk", castle: "Sand Castle", cur: "🐚 shells",
+      on: (d) => (d.getMonth() === 5 && d.getDate() >= 20) || d.getMonth() === 6 },
+    { id: "harvest", key: "ah", word: /\bhoe-?down\b/i, emoji: "🍂", name: "Autumn Harvest", boss: "Harvest the Witch", road: "🌽 Cornfield Road", castle: "Harvest Castle", cur: "🌰 acorns",
+      on: (d) => (d.getMonth() === 8 && d.getDate() >= 22) || ((d.getMonth() === 9 || (d.getMonth() === 10 && d.getDate() <= 7)) && localStorage.getItem("monster_attack_event_pick") === "harvest") },
+  ];
+  function seasonOn(s, d = new Date()) {
+    try {
+      const f = localStorage.getItem("monster_attack_event_force");
+      if (f === "off") return false;
+      if (f) return f === s.id;
+      return s.on(d);
+    } catch { return false; }
+  }
+  function seasonCheck(question) {
+    const s = SEASON_WORDS.find((x) => x.word.test(question) && seasonOn(x));
+    if (!s) return false;
+    const key = `monster_attack_${s.key}_secret_` + new Date().getFullYear();
+    let had = false;
+    try { had = localStorage.getItem(key) === "1"; localStorage.setItem(key, "1"); } catch {}
+    $("you").textContent = `“${question.trim()}”`;
+    $("you").hidden = false;
+    renderReply(had
+      ? `[info] ${s.emoji} You already know the secret word! The road is open — Monster Attack! → Worlds → ${s.road}`
+      : `[info] ${s.emoji} THE SECRET WORD! ${s.road} is open in Monster Attack! → Worlds. Ride straight to the ${s.castle} and beat ${s.boss} to DOUBLE your ${s.cur} (once this ${s.name})!`);
+    showPanel(true);
+    return true;
+  }
+
   async function ask(question, opts = {}) {
     if (!question.trim()) return;
-    if (!opts.silentQuestion && santaCheck(question)) return;
+    if (!opts.silentQuestion && (santaCheck(question) || cupidCheck(question) || seasonCheck(question))) return;
     if (busy) {
       pill("talk", "Nullp is still thinking…");
       setTimeout(hidePill, 1600);

@@ -4116,6 +4116,19 @@ function checkComeback(){
 }
 // 🎃 Halloween: your FIRST won battle of the event gives 10 candy for
 // Monster Attack!'s Halloween Pass — a one-time reward.
+// 💘 Valentine's: your FIRST won battle of the event gives 15 hearts for
+// Monster Attack!'s Valentine's Pass — a one-time reward.
+function valentineWinHearts(){
+  const V=window.ArcadeShop&&window.ArcadeShop.valentine;
+  const n=V?V.winHeartsOnce('rebuild',15):0;
+  if(n>0) setTimeout(()=>window.ArcadeShop.toast(`💘 +${n} hearts for your Valentine's win! (one time only)`),1800);
+}
+// 🌸 ☀️ 🍂 Spring Fling, Summer Solstice and Autumn Harvest: the same, 15 of the season's own currency.
+function seasonWinBonus(){
+  const S=window.ArcadeShop, text=S&&S.seasonWin?S.seasonWin('rebuild',15):'';
+  if(text) setTimeout(()=>S.toast(text),1800);
+  return text;
+}
 function halloweenWinCandy(){
   const H=window.ArcadeShop&&window.ArcadeShop.halloween;
   const n=H?H.winCandyOnce('rebuild',10):0;
@@ -4811,7 +4824,7 @@ function avatarFor(who){
            mom:momAvatar, sister:sisterAvatar})[who] || boyAvatar;
 }
 function victory(){ if(G.botwar) return botWarWin();
-  G.running=false;sfx('unlock');checkComeback();halloweenWinCandy();titleOnWin();
+  G.running=false;sfx('unlock');checkComeback();halloweenWinCandy();valentineWinHearts();seasonWinBonus();titleOnWin();
   const s=computeSettlement(); G.shards+=s.shards;
   const lv=G.level||1, order={D:0,C:1,B:2,A:3,S:4};
   if(!G.bestGrade[lv] || order[s.grade]>order[G.bestGrade[lv]]){ G.bestGrade[lv]=s.grade; s.isNewBest=true; }

@@ -56,8 +56,23 @@
       { id: "xm-penguin", name: "Penguin", price: 0, emoji: "🐧", secret: true, lockText: "Christmas Pass 15" },
       { id: "xm-snowman", name: "Snowman", price: 0, emoji: "⛄", secret: true, lockText: "Christmas Pass 32" },
       { id: "xm-santa", name: "Santa", price: 0, emoji: "🎅", secret: true, lockText: "Christmas Pass 50" },
+      // 💘 Valentine's Pass rewards — tiers 15, 32 and 50.
+      { id: "vl-lovebear", name: "Love Bear", price: 0, emoji: "🧸", secret: true, lockText: "Valentine's Pass 15" },
+      { id: "vl-cupid", name: "Cupid", price: 0, emoji: "👼", secret: true, lockText: "Valentine's Pass 32" },
+      { id: "vl-hearthero", name: "Heart Hero", price: 0, emoji: "💝", secret: true, lockText: "Valentine's Pass 50" },
+      // 🌸 ☀️ 🍂 Spring Fling, Summer Solstice and Autumn Harvest Pass rewards — tiers 15, 32 and 50.
+      { id: "sf-chick", name: "Little Chick", price: 0, emoji: "🐣", secret: true, lockText: "Spring Fling Pass 15" },
+      { id: "sf-bunny", name: "Blossom Bunny", price: 0, emoji: "🐰", secret: true, lockText: "Spring Fling Pass 32" },
+      { id: "sf-bloomhero", name: "Bloom Hero", price: 0, emoji: "🌷", secret: true, lockText: "Spring Fling Pass 50" },
+      { id: "ss-crab", name: "Beach Crab", price: 0, emoji: "🦀", secret: true, lockText: "Summer Solstice Pass 15" },
+      { id: "ss-dragon", name: "Sunbeam Dragon", price: 0, emoji: "🐲", secret: true, lockText: "Summer Solstice Pass 32" },
+      { id: "ss-sunhero", name: "Sun Hero", price: 0, emoji: "🌞", secret: true, lockText: "Summer Solstice Pass 50" },
+      { id: "ah-squirrel", name: "Acorn Squirrel", price: 0, emoji: "🐿️", secret: true, lockText: "Autumn Harvest Pass 15" },
+      { id: "ah-witch", name: "Harvest Witch", price: 0, emoji: "🧙‍♀️", secret: true, lockText: "Autumn Harvest Pass 32" },
+      { id: "ah-hero", name: "Harvest Hero", price: 0, emoji: "🌾", secret: true, lockText: "Autumn Harvest Pass 50" },
       // 🍪 Biscuit the Cerberus's loot (Monster Attack!'s candy castle) — a 40% drop.
       { id: "cookieking", name: "Cookie King", price: 0, emoji: "🤴", secret: true, lockText: "Biscuit / Ginger (castle boss)" },
+      { id: "muscleman", name: "Muscle Man", price: 0, emoji: "💪", secret: true, lockText: "Monster Attack!: a drop from 💪 Muscle Man (50%)" },
     ],
     Titles: [
       { id: "rookie",  name: "Rookie", price: 0 },
@@ -103,6 +118,24 @@
       { id: "xm-snowballer", name: "⛄ Snowball Champ", price: 0, secret: true, lockText: "Christmas Pass 20" },
       { id: "xm-reindeer", name: "🦌 Reindeer Rider", price: 0, secret: true, lockText: "Christmas Pass 38" },
       { id: "santa", name: "🎅 Santa Claus", price: 0, secret: true, lockText: "Christmas Pass 50" },
+      // 💘 Valentine's Pass rewards — tiers 8, 20, 38 and 50.
+      { id: "vl-sweetheart", name: "💕 Sweetheart", price: 0, secret: true, lockText: "Valentine's Pass 8" },
+      { id: "vl-arrow", name: "🏹 Cupid's Arrow", price: 0, secret: true, lockText: "Valentine's Pass 20" },
+      { id: "vl-heartbreaker", name: "💔 Heartbreaker", price: 0, secret: true, lockText: "Valentine's Pass 38" },
+      { id: "valentine", name: "💘 King of Hearts", price: 0, secret: true, lockText: "Valentine's Pass 50" },
+      // 🌸 ☀️ 🍂 Spring Fling, Summer Solstice and Autumn Harvest Pass rewards — tiers 8, 20, 38 and 50.
+      { id: "sf-sprout", name: "🌱 Little Sprout", price: 0, secret: true, lockText: "Spring Fling Pass 8" },
+      { id: "sf-egghunter", name: "🥚 Egg Hunter", price: 0, secret: true, lockText: "Spring Fling Pass 20" },
+      { id: "sf-busybee", name: "🐝 Busy Bee", price: 0, secret: true, lockText: "Spring Fling Pass 38" },
+      { id: "springking", name: "🌸 King of Spring", price: 0, secret: true, lockText: "Spring Fling Pass 50" },
+      { id: "ss-beachbuddy", name: "🏖️ Beach Buddy", price: 0, secret: true, lockText: "Summer Solstice Pass 8" },
+      { id: "ss-surfer", name: "🏄 Surf Champ", price: 0, secret: true, lockText: "Summer Solstice Pass 20" },
+      { id: "ss-dragonrider", name: "🐲 Dragon Rider", price: 0, secret: true, lockText: "Summer Solstice Pass 38" },
+      { id: "summerking", name: "☀️ King of Summer", price: 0, secret: true, lockText: "Summer Solstice Pass 50" },
+      { id: "ah-leafjumper", name: "🍂 Leaf Jumper", price: 0, secret: true, lockText: "Autumn Harvest Pass 8" },
+      { id: "ah-maizemaster", name: "🌽 Maize Master", price: 0, secret: true, lockText: "Autumn Harvest Pass 20" },
+      { id: "ah-broombuster", name: "🧹 Broom Buster", price: 0, secret: true, lockText: "Autumn Harvest Pass 38" },
+      { id: "harvestking", name: "🌾 King of the Harvest", price: 0, secret: true, lockText: "Autumn Harvest Pass 50" },
       // 🏅 Earned in the games (ArcadeShop.earnTitle) — the ones marked "🤫 Secret" have a secret way to get them.
       { id: "ma-centurion", name: "💯 Centurion", price: 0, secret: true, lockText: "Monster Attack!: 100 kills in one game" },
       { id: "ma-chicken", name: "🐔 Pause Chicken", price: 0, secret: true, lockText: "🤫 Secret (Monster Attack!)" },
@@ -124,6 +157,18 @@
       { id: "bot-hunter", name: "🕵️ Bot Hunter", price: 0, secret: true, lockText: "Robert's mission: find every hidden bot in every game" },
       { id: "bot-king", name: "👑 King of the Bots", price: 0, secret: true, lockText: "After the bot hunt: beat the 🤖 Bot Invasion in all 4 games" },
       { id: "cannon-fodder", name: "💥 Cannon Fodder", price: 0, secret: true, lockText: "Lose a 🤖 Bot Invasion battle" },
+      { id: "ma-hater", name: "💔 Hater", price: 0, secret: true, lockText: "Monster Attack!: a drop from 👼 Cupid (35%)" },
+      { id: "ma-bunnyhopper", name: "🐇 Bunny Hopper", price: 0, secret: true, lockText: "Monster Attack!: a drop from 🐰 Blossom the Bunny (35%)" },
+      { id: "ma-sunkissed", name: "😎 Sun-Kissed", price: 0, secret: true, lockText: "Monster Attack!: a drop from 🐲 Sunbeam the Dragon (35%)" },
+      { id: "ma-bewitched", name: "🔮 Bewitched", price: 0, secret: true, lockText: "Monster Attack!: a drop from 🧙‍♀️ Harvest the Witch (35%)" },
+      { id: "ma-dimensional", name: "🌀 Dimensional Opener", price: 0, secret: true, lockText: "Monster Attack!: beat a 🌀 DOUBLE BOSS wave (10% of boss waves bring two bosses)" },
+      { id: "ma-kingfans", name: "👑 King of Fans", price: 0, secret: true, lockText: "Monster Attack!: a drop from 😍 the Fan Club (60%)" },
+      // 🌌 the Galactic update (Monster Attack!) and the Hero Skin badges
+      { id: "ma-explorer", name: "🌌 Galactic Explorer", price: 0, secret: true, lockText: "Monster Attack!: beat the 🌌 Galactic Core" },
+      { id: "ma-stormsurvivor", name: "🌩️ Galactic Survivor", price: 0, secret: true, lockText: "Monster Attack!: survive a 🌩️ Galactic Storm" },
+      { id: "ma-commander", name: "🎖️ Galactic Commander", price: 0, secret: true, lockText: "Monster Attack!: win the 🚀 Galactic Commander challenge" },
+      { id: "ic-cosmic", name: "🌠 Cosmic Warrior", price: 0, secret: true, lockText: "Island Clash: finish the 🌠 Cosmic Warrior challenges" },
+      { id: "ma-muscle", name: "💪 Master of Muscle", price: 0, secret: true, lockText: "Monster Attack!: a drop from 💪 Muscle Man (30%)" },
       { id: "never-give-up", name: "💪 Never Give Up", price: 0, secret: true, lockText: "🤫 Secret (Nullp)" },
     ],
   };
@@ -214,6 +259,25 @@
     // 🎄 Christmas Pass tier 22: red-and-white shots with a green trail.
     { id: "gun-candy-cane", name: "Candy Cane", price: 0, secret: true, lockText: "Christmas Pass 22",
       skin: { rainbow: false, bullet: "#ff3b3b", glow: "#ffffff", trail: "#2ecc71" } },
+    // 💘 Valentine's Pass tier 22: pink shots with a red trail.
+    { id: "gun-love-arrow", name: "Love Arrow", price: 0, secret: true, lockText: "Valentine's Pass 22",
+      skin: { rainbow: false, bullet: "#ff4d8d", glow: "#ffd6e7", trail: "#c2185b" } },
+    // 🌸 ☀️ 🍂 The seasonal passes, tier 22 — and a gun skin dropped by each season's boss (40%).
+    { id: "gun-petal-storm", name: "Petal Storm", price: 0, secret: true, lockText: "Spring Fling Pass 22",
+      skin: { rainbow: false, bullet: "#ff9ecb", glow: "#fff0f7", trail: "#7bd66b" } },
+    { id: "gun-sun-ray", name: "Sun Ray", price: 0, secret: true, lockText: "Summer Solstice Pass 22",
+      skin: { rainbow: false, bullet: "#ffd23a", glow: "#fff6c8", trail: "#ff7a1a" } },
+    { id: "gun-autumn-leaf", name: "Autumn Leaf", price: 0, secret: true, lockText: "Autumn Harvest Pass 22",
+      skin: { rainbow: false, bullet: "#e67e22", glow: "#ffe0b0", trail: "#a93226" } },
+    { id: "gun-carrot", name: "Carrot", price: 0, secret: true, lockText: "Monster Attack!: a drop from 🐰 Blossom the Bunny (40%)",
+      skin: { rainbow: false, bullet: "#ff8c1a", glow: "#ffe0b8", trail: "#3fae49" } },
+    { id: "gun-dragonfire", name: "Dragonfire", price: 0, secret: true, lockText: "Monster Attack!: a drop from 🐲 Sunbeam the Dragon (40%)",
+      skin: { rainbow: false, bullet: "#ff5a1f", glow: "#ffe45e", trail: "#ffb300" } },
+    { id: "gun-witch-brew", name: "Witch's Brew", price: 0, secret: true, lockText: "Monster Attack!: a drop from 🧙‍♀️ Harvest the Witch (40%)",
+      skin: { rainbow: false, bullet: "#7dff4a", glow: "#e3ffd1", trail: "#8e44ad" } },
+    // 👼 Monster Attack!: Cupid drops it (40%) — soft pink hearts with a lilac trail.
+    { id: "gun-cute", name: "Cute", price: 0, secret: true, lockText: "Monster Attack!: a drop from 👼 Cupid (40%)",
+      skin: { rainbow: false, bullet: "#ff9ad5", glow: "#fff0f8", trail: "#c56cf0" } },
     // Secret: its shots flick through 5 code colours (see the skin cycler below).
     { id: "gun-codebreaker", name: "Code Breaker", price: 0, secret: true, cycleMs: 900,
       skin: { rainbow: false, bullet: "#00ff88", glow: "#d4ffe8", trail: "#00a85a" },
@@ -258,6 +322,32 @@
       skin: { sky: "#0b2a3a", fog: "#1f8a70", ground: "#dfeef5", light: "#7dffcf" } },
     { id: "bg-christmas-eve", name: "Christmas Eve", price: 0, secret: true, lockText: "Christmas Pass 50",
       skin: { sky: "#2a0f1e", fog: "#c0392b", ground: "#f5fbff", light: "#ffd27a" } },
+    // 💘 Valentine's Pass rewards — tiers 12, 28 and 50 (the best: a starry pink night).
+    { id: "bg-pink-sunset", name: "Pink Sunset", price: 0, secret: true, lockText: "Valentine's Pass 12",
+      skin: { sky: "#ff8fb8", fog: "#ffc2d9", ground: "#5a2140", light: "#ffd1e3" } },
+    { id: "bg-rose-garden", name: "Rose Garden", price: 0, secret: true, lockText: "Valentine's Pass 28",
+      skin: { sky: "#3a1028", fog: "#d6336c", ground: "#1f3a1f", light: "#ff8fab" } },
+    { id: "bg-valentine-night", name: "Valentine's Night", price: 0, secret: true, lockText: "Valentine's Pass 50",
+      skin: { sky: "#2a0a24", fog: "#ff4d8d", ground: "#3a0f2e", light: "#ffb3d1" } },
+    // 🌸 ☀️ 🍂 The seasonal passes — tiers 12, 28 and 50.
+    { id: "bg-cherry-morning", name: "Cherry Morning", price: 0, secret: true, lockText: "Spring Fling Pass 12",
+      skin: { sky: "#ffd6ea", fog: "#fff0f7", ground: "#7cc46a", light: "#fff3d6" } },
+    { id: "bg-tulip-field", name: "Tulip Field", price: 0, secret: true, lockText: "Spring Fling Pass 28",
+      skin: { sky: "#8fd3ff", fog: "#c9f2c7", ground: "#4caf50", light: "#ffe9f3" } },
+    { id: "bg-spring-dream", name: "Spring Dream", price: 0, secret: true, lockText: "Spring Fling Pass 50",
+      skin: { sky: "#b79cff", fog: "#ff9ecb", ground: "#3f8f4a", light: "#fff1b8" } },
+    { id: "bg-beach-day", name: "Beach Day", price: 0, secret: true, lockText: "Summer Solstice Pass 12",
+      skin: { sky: "#5cc8ff", fog: "#bfeeff", ground: "#f3dc9b", light: "#fff6d6" } },
+    { id: "bg-ocean-sunset", name: "Ocean Sunset", price: 0, secret: true, lockText: "Summer Solstice Pass 28",
+      skin: { sky: "#ff7e5f", fog: "#feb47b", ground: "#1f6f8b", light: "#ffd9a0" } },
+    { id: "bg-midsummer-night", name: "Midsummer Night", price: 0, secret: true, lockText: "Summer Solstice Pass 50",
+      skin: { sky: "#14234f", fog: "#ff9f43", ground: "#2b5d52", light: "#ffe45e" } },
+    { id: "bg-golden-field", name: "Golden Field", price: 0, secret: true, lockText: "Autumn Harvest Pass 12",
+      skin: { sky: "#ffcf7a", fog: "#ffe3b0", ground: "#b8862b", light: "#fff0cc" } },
+    { id: "bg-maple-forest", name: "Maple Forest", price: 0, secret: true, lockText: "Autumn Harvest Pass 28",
+      skin: { sky: "#d35400", fog: "#e59866", ground: "#6e3b16", light: "#ffc27a" } },
+    { id: "bg-harvest-moon", name: "Harvest Moon", price: 0, secret: true, lockText: "Autumn Harvest Pass 50",
+      skin: { sky: "#1c1430", fog: "#b9561d", ground: "#3a2412", light: "#ffb454" } },
     // 👑 King of the Bots: the robots' factory — steel sky, red warning lights.
     { id: "bg-bot-factory", name: "🤖 Bot Factory", price: 0, secret: true, lockText: "👑 King of the Bots",
       skin: { sky: "#1c232b", fog: "#3d4a57", ground: "#2b3036", light: "#ff4d4d" } },
@@ -266,6 +356,18 @@
       cycle: BG_SKINS.map(([, , sky, fog, ground, light]) => ({ sky, fog, ground, light })) },
   ];
 
+  // 🦸 HERO SKINS: armour for YOU, one per game. Never sold — each is won inside its own game (earnHero). Every game
+  // has its own on/off (equipped["hero-<game>"]), so all of them can be worn at once.
+  const HERO_TAB = "Hero Skins";
+  SHOP[HERO_TAB] = [
+    { id: "hero-commander", name: "Galactic Commander", price: 0, secret: true, game: "monster-city", gameName: "Monster Attack!", emoji: "🧑‍🚀",
+      look: "linear-gradient(135deg,#f4f8ff,#aebfd4 38%,#2f7df6 72%,#0b2f7a)", edge: "#ffd24a" },
+    { id: "hero-retro", name: "Retro Revival", price: 0, secret: true, game: "sketch", gameName: "Sketch Strike", emoji: "👾",
+      look: "repeating-linear-gradient(90deg,#39ff14 0 14px,#ff2bd6 14px 28px,#19b5ff 28px 42px)", edge: "#39ff14" },
+    { id: "hero-cosmic", name: "Cosmic Warrior", price: 0, secret: true, game: "island", gameName: "Island Clash", emoji: "🌠",
+      look: "radial-gradient(circle,#c9a6ff 0 10%,#5b2bbf 42%,#141a52 80%)", edge: "#b388ff" },
+  ];
+  const slotFor = (cat, id) => { const it = cat === HERO_TAB && SHOP[HERO_TAB].find((i) => i.id === id); return it ? "hero-" + it.game : SLOT[cat]; };
   const SLOT = { Themes: "theme", Avatars: "avatar", Titles: "title", "Gun Skins": "gun", "Ability Skins": "ability", Backgrounds: "bg" };
   const SKIN_TABS = ["Gun Skins", "Ability Skins", "Backgrounds"];
 
@@ -279,7 +381,7 @@
   // 2, 4, 6, 8, 10 coins per level — Monster Attack!'s abilities cost 3× (6, 12, 18, 24, 30).
   const PRICE_MULT = { "monster-city": 3 };
   const abilityCost = (level, game) => bump((level + 1) * 2 * (PRICE_MULT[game] || 1));
-  const GAME_NAMES = { "monster-city": "👾 Monster Attack!", buckshot: "🔫 Buckshot Roulette", rebuild: "🧟 REBUILD", island: "🏝️ Island Clash", summon: "🐾 Summoner Battles" };
+  const GAME_NAMES = { "monster-city": "👾 Monster Attack!", buckshot: "🔫 Buckshot Roulette", rebuild: "🧟 REBUILD", island: "🏝️ Island Clash", summon: "🐾 Summoner Battles", sketch: "✏️ Sketch Strike" };
   const ABILITIES = [
     // Monster Attack!
     { game: "monster-city", key: "tough",  emoji: "🛡️", name: "Monster Hide",   step: 10, text: "+{v}% max HP" },
@@ -319,6 +421,14 @@
     { game: "summon", key: "energy", emoji: "💎", name: "Head Start",    step: 1,  text: "+{v} ⚡ at the start of each battle" },
     { game: "summon", key: "greed",  emoji: "🪙", name: "Coin Finder",   step: 10, text: "+{v}% coins from battles" },
     { game: "summon", key: "spell",  emoji: "✨", name: "Spell Master",  step: 8,  text: "spells recharge +{v}% faster" },
+    // ✏️ Sketch Strike: one for each battle mini ability (keys 1–4), like Island Clash, plus recharge and coins.
+    // Sketch Strike reads them with abilityValue(key, "sketch") when a mini ability is used.
+    { game: "sketch", key: "bomb",   emoji: "💣", name: "Bigger Bombs",   step: 10, text: "💣 Ink Bomb: +{v}% damage and blast size" },
+    { game: "sketch", key: "shield", emoji: "🫧", name: "Strong Bubble",  step: 10, text: "🫧 Bubble Shield lasts +{v}%" },
+    { game: "sketch", key: "freeze", emoji: "🧊", name: "Deep Freeze",    step: 10, text: "🧊 Freeze lasts +{v}%" },
+    { game: "sketch", key: "heal",   emoji: "🩹", name: "Better Fix",     step: 10, text: "🩹 Quick Fix heals +{v}%" },
+    { game: "sketch", key: "swift",  emoji: "⏱️", name: "Fast Recharge",  step: 6,  text: "mini abilities recharge +{v}% faster" },
+    { game: "sketch", key: "greed",  emoji: "🪙", name: "Coin Finder",    step: 10, text: "+{v}% 🪙 coins from monsters" },
     // Secret agent abilities — one per game, from the all-codes reward. They add to several
     // of the game's normal effects at once (bonus), so no game needed new code for them.
     { game: "monster-city", key: "agent", emoji: "🕵️", name: "Agent Mode", secret: true, step: 0,
@@ -368,6 +478,13 @@
   const ADMIN = "Finish the Hard, Medium and Easy quests to open the 🛠️ Admin Panel, then turn it on there. (The quests hide in the bottom-left corner of 🛒 Shop → 🎁 Codes.)";
   const MEDIUM = "Finish the Medium Quest: find the invisible secret near where you start in Monster Attack!'s 🔮 Astral Temple world.";
   const HOW_TO_GET = {
+    "hero-commander": "In Monster Attack!, press 🚀 Galactic Commander on the start screen. Beat all 10 levels with 500,000 points or more.",
+    "hero-retro": "In Sketch Strike, press 🕹️ Retro Contest. Draw your favourite classic arcade character and win 1st place.",
+    "hero-cosmic": "In Island Clash, open 🛒 Shop → 🌠 Cosmic Warrior and win all 5 cosmic challenges.",
+    "ma-explorer": "In Monster Attack!, beat the 🌌 Galactic Core: the last level of 🚀 Galactic Commander, and a rare boss on boss waves.",
+    "ma-stormsurvivor": "In Monster Attack!, stay alive until a 🌩️ Galactic Storm ends. One always hits on level 5 of 🚀 Galactic Commander.",
+    "ma-commander": "In Monster Attack!, win the 🚀 Galactic Commander challenge: 10 levels and 500,000 points.",
+    "ic-cosmic": "In Island Clash, win all 5 challenges in 🛒 Shop → 🌠 Cosmic Warrior.",
     royal: OWNER_ONLY, royalcrown: OWNER_ONLY, owner: OWNER_ONLY,
     "bot-king": "Find all 7 hidden bots (Robert's mission in REBUILD), then beat the 🤖 Bot Invasion in Monster Attack!, REBUILD, Buckshot Roulette and Summoner Battles.",
     "gun-bot-laser": "👑 King of the Bots: beat the 🤖 Bot Invasion in all 4 games.", "bg-bot-factory": "👑 King of the Bots: beat the 🤖 Bot Invasion in all 4 games.",
@@ -390,10 +507,14 @@
   };
   function howToGet(item) {
     if (HOW_TO_GET[item.id]) return HOW_TO_GET[item.id];
-    const ev = /^(Halloween|Christmas) Pass (\d+)$/.exec(item.lockText || "");
+    const ev = /^(Halloween|Christmas|Valentine's|Spring Fling|Summer Solstice|Autumn Harvest) Pass (\d+)$/.exec(item.lockText || "");
+    const sea = ev && Object.values(SEASONS).find((x) => x.name === ev[1]);
+    if (sea) return `${sea.emoji} ${sea.name} Pass tier ${ev[2]}: collect ${sea.cur} during ${sea.name} (${sea.dates}) and claim it in Monster Attack! → ${sea.emoji} ${sea.name}.`;
     if (ev) return ev[1] === "Halloween"
       ? `🎃 Halloween Pass tier ${ev[2]}: collect candy during the Halloween event and claim it in Monster Attack! → 🎃 Halloween.`
-      : `🎄 Christmas Pass tier ${ev[2]}: collect snowflakes during the Christmas event and claim it in Monster Attack! → 🎄 Christmas.`;
+      : ev[1] === "Christmas"
+      ? `🎄 Christmas Pass tier ${ev[2]}: collect snowflakes during the Christmas event and claim it in Monster Attack! → 🎄 Christmas.`
+      : `💘 Valentine's Pass tier ${ev[2]}: collect hearts during the Valentine's event (1–21 February) and claim it in Monster Attack! → 💘 Valentine's.`;
     return item.lockText ? `Unlock: ${item.lockText}.` : "A secret — keep exploring!";
   }
 
@@ -697,6 +818,36 @@
     return { gun: pick("Gun Skins"), ability: pick("Ability Skins"), bg: pick("Backgrounds") };
   }
 
+  /** 🦸 A game awards its Hero Skin: you own it and wear it. True only the first time. */
+  function earnHero(id, msg) {
+    const item = SHOP[HERO_TAB].find((i) => i.id === id); if (!item) return false;
+    let fresh = false;
+    update((s) => { if (s.owned.includes(id)) return; s.owned = [...s.owned, id]; s.equipped["hero-" + item.game] = id; fresh = true; });
+    heroAt = 0;
+    if (fresh) toast(msg || `🦸 NEW HERO SKIN: ${item.name}!`);
+    return fresh;
+  }
+  // Is this game's Hero Skin on? Returns its id or null. Games ask every frame, so it is re-read twice a second at most.
+  let heroNow = {}, heroAt = 0;
+  function heroSkin(game = currentGame) {
+    const now = Date.now();
+    if (now - heroAt > 500) {
+      heroAt = now; heroNow = {};
+      try { const s = load(); for (const i of SHOP[HERO_TAB]) if (s.owned.includes(i.id) && s.equipped["hero-" + i.game] === i.id) heroNow[i.game] = i.id; } catch {}
+    }
+    return heroNow[game] || null;
+  }
+
+  // The background equipped RIGHT NOW (or null), for games that paint it every frame. Re-read at
+  // most twice a second, so buying/equipping (even in another tab) and Every Background's cycle
+  // show up on their own without the game having to listen for anything.
+  let bgNow = null, bgAt = 0;
+  function bgSkin() {
+    const now = Date.now();
+    if (now - bgAt > 500) { bgAt = now; try { bgNow = gameSkins().bg; } catch { bgNow = null; } }
+    return bgNow;
+  }
+
   function shareSkins(save = load()) {
     const skins = gameSkins(save);
     try { localStorage.setItem(SKINS_KEY, JSON.stringify(skins)); } catch {}
@@ -965,6 +1116,7 @@
       const v = item.vars;
       return `<div class="as-sw" style="background:linear-gradient(135deg, ${v.glow1}, ${v.bg} 60%, ${v.glow2});border:2px solid ${v.accent}"></div>`;
     }
+    if (cat === HERO_TAB) return `<div class="as-sw" style="background:${item.look};border:2px solid ${item.edge}">${item.emoji}</div><small style="color:var(--as-muted);font-weight:700">${esc(item.gameName)}</small>`;
     if (cat === "Avatars") return `<div class="as-sw">${avatarHTML(item.id, load())}</div>`;
     return `<div class="as-sw" style="font-size:.85rem;font-weight:900;color:var(--as-coin)">${esc(item.name)}</div>`;
   }
@@ -1157,7 +1309,7 @@
 
   function open(opts = {}) {
     // Codes (and the secret corner in them) only live in the arcade's own shop, never in a game's.
-    const cats = opts.categories || [...currencies.map(tabOf), ABILITY_TAB, ...SKIN_TABS, ...(currentGame ? [] : [CODES_TAB])];
+    const cats = opts.categories || [...currencies.map(tabOf), ABILITY_TAB, ...SKIN_TABS, HERO_TAB, ...(currentGame ? [] : [CODES_TAB])];
     let codeMsg = "";
     let amount = 1;
     let tab = opts.tab && cats.includes(opts.tab) ? opts.tab : cats[0];
@@ -1169,7 +1321,7 @@
     veil.className = "as-veil";
     veil.innerHTML = `<div class="as-box" role="dialog" aria-label="Shop">
       <div class="as-head"><h2>🛒 ${esc(opts.title || (currencies.length ? "SHOP" : "SKIN SHOP"))}</h2><span class="as-coins"></span><button class="as-x" data-close>✕</button></div>
-      <p class="as-sub">${esc(opts.subtitle || "Spend the arcade coins you earn by playing (1 every 15 minutes). Buy it once, keep it forever. Skins work in Monster Attack!, Buckshot Roulette and REBUILD.")}</p>
+      <p class="as-sub">${esc(opts.subtitle || "Spend the arcade coins you earn by playing (1 every 15 minutes). Buy it once, keep it forever. Gun and ability skins work in Monster Attack!, Buckshot Roulette and REBUILD. Backgrounds work there AND in Island Clash, Summoner Battles and Sketch Strike.")}</p>
       <div class="as-tabs"></div><div class="as-items"></div></div>`;
     document.body.appendChild(veil);
     document.addEventListener("keydown", swallowKeys, true);
@@ -1209,11 +1361,12 @@
         setTimeout(() => inp.focus(), 0);
         return;
       }
-      const slot = SLOT[tab];
       box.innerHTML = SHOP[tab].map((item) => {
+        const slot = slotFor(tab, item.id);
         const owned = save.owned.includes(item.id);
         const on = save.equipped[slot] === item.id;
-        const action = on ? `<button class="as-now" disabled>✓ Using</button>`
+        const action = on && item.game ? `<button class="as-use" data-off="${item.id}">✓ Wearing · take off</button>`
+          : on ? `<button class="as-now" disabled>✓ Using</button>`
           : owned ? `<button class="as-use" data-use="${item.id}">Use</button>`
           : item.secret ? `<small class="as-how"><b>How to get it:</b> ${esc(howToGet(item))}</small><button class="as-buy" disabled>🔒 Locked</button>`
           : `<button class="as-buy" data-buy="${item.id}" ${save.coins < priceOf(item, save) ? "disabled" : ""}>${priceOf(item, save) === 0 ? "🆓 FREE" : "🪙 " + priceOf(item, save)}</button>`;
@@ -1283,9 +1436,16 @@
         try { opts.onChange && opts.onChange(save); } catch (err) { console.warn(err); }
         return render();
       }
+      if (t.dataset.off) {   // 🦸 take a Hero Skin off
+        const save = update((s) => { delete s.equipped[slotFor(tab, t.dataset.off)]; });
+        heroAt = 0;
+        try { opts.onChange && opts.onChange(save); } catch (err) { console.warn(err); }
+        return render();
+      }
       const buyId = t.dataset.buy, useId = t.dataset.use;
       if (!buyId && !useId) return;
-      const slot = tab === ACH_TAB ? "title" : SLOT[tab];
+      const slot = tab === ACH_TAB ? "title" : slotFor(tab, buyId || useId);
+      heroAt = 0;
       let bought = null;
       const save = update((s) => {
         if (buyId) {
@@ -1302,6 +1462,7 @@
       if (justF2P) { justF2P = false; toast("👾 FREE TO PLAY MONSTER! You collected every free item — title unlocked!"); }
       else if (!announceChampion() && bought) toast(`🎉 You got ${bought.name}!`);
       const skins = shareSkins(save);
+      bgAt = 0;   // games painting bgSkin() pick the new background on the very next frame
       try { window.applyArcadeSkins && window.applyArcadeSkins(skins); } catch (err) { console.warn("applyArcadeSkins failed", err); }
       window.dispatchEvent(new CustomEvent("arcade-skins-changed", { detail: skins }));
       try { opts.onChange && opts.onChange(save); } catch (err) { console.warn(err); }
@@ -1332,6 +1493,7 @@
         const f = localStorage.getItem("monster_attack_event_force");
         if (f === "off") return false;
         if (f) return f === "halloween";
+        if (localStorage.getItem("monster_attack_event_pick") === "harvest") return false;   // 🍂 Autumn Harvest is on too in October — and it's the one picked
       } catch {}
       return d.getMonth() === 9 || (d.getMonth() === 10 && d.getDate() <= 7);
     },
@@ -1368,10 +1530,137 @@
     },
   };
 
+  // ---------------------------------------------------------------- 💘 Valentine's hearts (other games)
+  // Monster Attack! runs the Valentine's event (1 – 21 Feb); REBUILD, Summoner Battles, Sketch Strike and
+  // Buckshot add (or, when 💘 Cupid deals in Buckshot and wins, take) 💖 hearts. Same keys, dates and force switch.
+  const valentine = {
+    on(d = new Date()) {
+      try {
+        const f = localStorage.getItem("monster_attack_event_force");
+        if (f === "off") return false;
+        if (f) return f === "valentine";
+      } catch {}
+      return d.getMonth() === 1 && d.getDate() <= 21;
+    },
+    year: () => new Date().getFullYear(),
+    num(k) { try { return Math.max(0, parseInt(localStorage.getItem(k)) || 0); } catch { return 0; } },
+    hearts() { return this.num("monster_attack_hearts"); },
+    /** Add n hearts (or take them, if n < 0 — never below 0). Taking does not lower pass progress. Returns the change. */
+    addHearts(n) {
+      if (!this.on() || !n) return 0;
+      const have = this.hearts(), next = Math.max(0, have + Math.round(n));
+      try {
+        localStorage.setItem("monster_attack_hearts", String(next));
+        if (n > 0) { const k = "monster_attack_vl_earned_" + this.year(); localStorage.setItem(k, String(this.num(k) + Math.round(n))); }
+      } catch { return 0; }
+      return next - have;
+    },
+    onceKey: (game) => "monster_attack_vl_once_" + game + "_" + new Date().getFullYear(),
+    claimed(game) { try { return localStorage.getItem(this.onceKey(game)) === "1"; } catch { return true; } },
+    /** n hearts, but only the first time for `game` this Valentine's. Returns what was given. */
+    winHeartsOnce(game, n) {
+      if (!this.on() || this.claimed(game)) return 0;
+      const got = this.addHearts(n);
+      if (got > 0) try { localStorage.setItem(this.onceKey(game), "1"); } catch {}
+      return got;
+    },
+  };
+
+  // ---------------------------------------------------------------- 🌸 ☀️ 🍂 the three seasons (other games)
+  // Spring Fling (20 Mar – 30 Apr), Summer Solstice (20 Jun – 31 Jul) and Autumn Harvest (22 Sep – 7 Nov) run in
+  // Monster Attack!; the other games give their 🌸 petals / 🐚 shells / 🌰 acorns through these helpers. Same keys,
+  // dates and switches as Monster Attack!: monster_attack_event_force (one event, or "off"), and in October, when
+  // 🎃 Halloween and 🍂 Autumn Harvest are both on, monster_attack_event_pick = "harvest" plays the harvest.
+  const SEASONS = {
+    spring:  { id: "spring", key: "sf", name: "Spring Fling", emoji: "🌸", cur: "petals", curEmoji: "🌸", dates: "20 March – 30 April",
+               boss: "Blossom the Bunny", bossEmoji: "🐰", bossId: "blossom",
+               coins: 1000, pct: 10, days: 7, door: "Garden Gate", doorEmoji: "🌷", token: { emoji: "🥕", name: "Golden Carrot", many: "Golden Carrots" },
+               by: (d) => (d.getMonth() === 2 && d.getDate() >= 20) || d.getMonth() === 3 },
+    summer:  { id: "summer", key: "ss", name: "Summer Solstice", emoji: "☀️", cur: "shells", curEmoji: "🐚", dates: "20 June – 31 July",
+               boss: "Sunbeam the Dragon", bossEmoji: "🐲", bossId: "sunbeam",
+               coins: 1500, pct: 20, days: 14, door: "Beach Ball", doorEmoji: "🏐", token: { emoji: "🍍", name: "Golden Pineapple", many: "Golden Pineapples" },
+               by: (d) => (d.getMonth() === 5 && d.getDate() >= 20) || d.getMonth() === 6 },
+    harvest: { id: "harvest", key: "ah", name: "Autumn Harvest", emoji: "🍂", cur: "acorns", curEmoji: "🌰", dates: "22 September – 7 November",
+               boss: "Harvest the Witch", bossEmoji: "🧙‍♀️", bossId: "witch",
+               coins: 1200, pct: 15, days: 7, door: "Harvest Hoedown", doorEmoji: "🤠", token: { emoji: "🌽", name: "Golden Corn", many: "Golden Corn" },
+               by: (d) => (d.getMonth() === 8 && d.getDate() >= 22) || d.getMonth() === 9 || (d.getMonth() === 10 && d.getDate() <= 7) },
+  };
+  for (const sea of Object.values(SEASONS)) Object.assign(sea, {
+    on(d = new Date()) {
+      try {
+        const f = localStorage.getItem("monster_attack_event_force");
+        if (f === "off") return false;
+        if (f) return f === sea.id;
+      } catch {}
+      return sea.by(d) && !(sea.id === "harvest" && halloween.on(d));
+    },
+    year: () => new Date().getFullYear(),
+    num(k) { try { return Math.max(0, parseInt(localStorage.getItem(k)) || 0); } catch { return 0; } },
+    have() { return this.num("monster_attack_" + sea.cur); },
+    /** Add n (or take, if n < 0 — never below 0). Taking does not lower pass progress. Returns the change. */
+    add(n) {
+      if (!this.on() || !n) return 0;
+      const have = this.have(), next = Math.max(0, have + Math.round(n));
+      try {
+        localStorage.setItem("monster_attack_" + sea.cur, String(next));
+        if (n > 0) { const k = `monster_attack_${sea.key}_earned_` + this.year(); localStorage.setItem(k, String(this.num(k) + Math.round(n))); }
+      } catch { return 0; }
+      return next - have;
+    },
+    onceKey: (game) => `monster_attack_${sea.key}_once_${game}_` + new Date().getFullYear(),
+    claimed(game) { try { return localStorage.getItem(this.onceKey(game)) === "1"; } catch { return true; } },
+    /** n, but only the first time for `game` this season. Returns what was given. */
+    winOnce(game, n) {
+      if (!this.on() || this.claimed(game)) return 0;
+      const got = this.add(n);
+      if (got > 0) try { localStorage.setItem(this.onceKey(game), "1"); } catch {}
+      return got;
+    },
+  });
+  // The special items (🥕 🍍 🌽), the doors and the coin boost are shared by every game in the arcade.
+  for (const sea of Object.values(SEASONS)) Object.assign(sea, {
+    tokenKey: `monster_attack_${sea.key}_token`,
+    tokens() { return this.num(this.tokenKey); },
+    addTokens(n) { try { localStorage.setItem(this.tokenKey, String(Math.max(0, this.tokens() + Math.round(n)))); } catch {} return this.tokens(); },
+    spend(n) { if (!(n > 0) || this.tokens() < n) return false; this.addTokens(-n); return true; },
+    /** The door in `game`: open once a day (your own date). true = you just walked through it. */
+    doorKey: (game) => `monster_attack_${sea.key}_door_${game}`,
+    doorOpen(game, d = new Date()) { try { return localStorage.getItem(this.doorKey(game)) !== d.toDateString(); } catch { return false; } },
+    useDoor(game, d = new Date()) {
+      if (!this.doorOpen(game, d)) return false;
+      try { localStorage.setItem(this.doorKey(game), d.toDateString()); } catch { return false; }
+      this.addTokens(1); return true;
+    },
+    /** Beat the boss: more coins from everything for a week or two (a smaller boost never replaces a bigger one). */
+    startBoost(now = Date.now()) {
+      const b = seasonBoost(now); if (b && b.pct > sea.pct) return false;
+      try { localStorage.setItem("monster_attack_season_boost", JSON.stringify({ pct: sea.pct, until: now + sea.days * 86400000, ev: sea.id })); } catch { return false; }
+      return true;
+    },
+  });
+  /** { pct, until, ev } while a season's coin boost is running, else null. */
+  function seasonBoost(now = Date.now()) {
+    try { const b = JSON.parse(localStorage.getItem("monster_attack_season_boost") || "null"); return b && b.pct > 0 && b.until > now ? b : null; } catch { return null; }
+  }
+  /** n coins, with the boost on top. */
+  const seasonCoins = (n) => { const b = seasonBoost(); return b && n > 0 ? n + Math.round(n * b.pct / 100) : n; };
+  function seasonBoostText(what = "🪙 coins") {
+    const b = seasonBoost(); if (!b) return "";
+    const h = Math.ceil((b.until - Date.now()) / 3600000);
+    return `📈 +${b.pct}% ${what} — ${h >= 48 ? Math.ceil(h / 24) + " days" : h + (h === 1 ? " hour" : " hours")} left`;
+  }
+  /** The season that is on now, or null. */
+  const seasonNow = (d) => Object.values(SEASONS).find((x) => x.on(d)) || null;
+  /** A game's once-a-season win: n of the season's currency → the words to show ("" when there is nothing to give). */
+  function seasonWin(game, n) {
+    const x = seasonNow(), got = x ? x.winOnce(game, n) : 0;
+    return got > 0 ? `${x.emoji} +${got} ${x.curEmoji} ${x.cur} for your ${x.name} win! (one time only)` : "";
+  }
+
   window.ArcadeShop = {
-    halloween, unlockBuilder, builderSecret, unlockMystery, unlockMechShooter, robotMinion, mechShooter, BOTS, foundBot, botsFound, botMission, startBotMission, BOT_WARS, botWarReady, botWarOpen, botWarsWon, winBotWar, loseBotWar, botKing,
+    halloween, valentine, SEASONS, seasonNow, seasonWin, seasonBoost, seasonCoins, seasonBoostText, unlockBuilder, builderSecret, unlockMystery, unlockMechShooter, robotMinion, mechShooter, BOTS, foundBot, botsFound, botMission, startBotMission, BOT_WARS, botWarReady, botWarOpen, botWarsWon, winBotWar, loseBotWar, botKing,
     SHOP, SLOT, SKIN_TABS, SECONDS_PER_COIN, RAINBOW,
-    find, load, update, gameSkins, shareSkins, open, close, toast, registerCurrency, earnTitle,
+    find, load, update, gameSkins, bgSkin, shareSkins, HERO_TAB, earnHero, heroSkin, open, close, toast, registerCurrency, earnTitle,
     howToGet, ACHIEVEMENT_IDS, PUMPKIN_PARTS, pumpkinLook, pumpkinSVG, avatarHTML, setAvatarCustom,
     AVATAR_PARTS, avatarLook, avatarSVG, setAvatarPart,
     ABILITIES, ABILITY_TAB, ABILITY_MAX, abilityMax, abilityLevel, abilityValue,

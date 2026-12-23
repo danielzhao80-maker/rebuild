@@ -156,7 +156,7 @@ ok("pause shop button visible", pauseBtn && pauseBtn.style.display !== "none");
 menuBtn.click();
 ok("menu button opens shop", S.isOpen());
 ok("Core Shards tab first: " + r.tabs().join(","), r.tabs()[0] === "🔷 Core Shards");
-ok("tabs = shards, abilities, 3 skin tabs", JSON.stringify(r.tabs()) === JSON.stringify(["🔷 Core Shards", S.ABILITY_TAB, ...S.SKIN_TABS]));
+ok("tabs = shards, abilities, 3 skin tabs, hero skins", JSON.stringify(r.tabs()) === JSON.stringify(["🔷 Core Shards", S.ABILITY_TAB, ...S.SKIN_TABS, S.HERO_TAB]));
 ok("Codes tab absent from game shop", !r.tabs().includes(S.CODES_TAB) && !r.tabs().some((t) => /code/i.test(t)));
 ok("Core Shards note shown", $(".as-cur").textContent.includes("permanent upgrades"));
 $("[data-close]").click();
