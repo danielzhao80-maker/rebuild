@@ -14,6 +14,8 @@
 
 - ⌨️ Type words to summon your defenders — better spelling, stronger units
 - 🏚️ **10 chapters, 50 levels** of zombie waves
+- 🦾 Boss Fight: the Iron Giant gets angrier as its health drops (clear Level 5 first)
+- 🤖 Robot Squad skin: buy it in the arcade shop or win it from the Iron Giant
 - 📖 A story mode and a tutorial to get started
 
 ## Play it on your computer

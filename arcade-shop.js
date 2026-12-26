@@ -1,8 +1,8 @@
 // arcade-shop.js — Daniel's Arcade shop: the catalog, the coin wallet and the shop window.
 //
-// The ORIGINAL lives in arcade/. Monster Attack!, Buckshot Roulette and REBUILD each carry a
-// COPY next to their index.html (like nullp-widget.js), so after editing this file run:
-//   cp arcade/arcade-shop.js monster-city/ && cp arcade/arcade-shop.js shooting-game/public/ && cp arcade/arcade-shop.js rebuild/
+// The ORIGINAL lives in arcade/. Seven games each carry a COPY next to their index.html (like
+// nullp-widget.js), so after editing this file run:
+//   for d in monster-city shooting-game/public rebuild island-clash summon-battlers sketch-strike Pocket-Dice; do cp arcade/arcade-shop.js $d/; done
 //
 // Everything is kept in localStorage, so the arcade and the games share one wallet whenever
 // they run from the same place (all opened as files, or all through Nullp at localhost:4173).
@@ -168,6 +168,9 @@
       { id: "ma-stormsurvivor", name: "🌩️ Galactic Survivor", price: 0, secret: true, lockText: "Monster Attack!: survive a 🌩️ Galactic Storm" },
       { id: "ma-commander", name: "🎖️ Galactic Commander", price: 0, secret: true, lockText: "Monster Attack!: win the 🚀 Galactic Commander challenge" },
       { id: "ic-cosmic", name: "🌠 Cosmic Warrior", price: 0, secret: true, lockText: "Island Clash: finish the 🌠 Cosmic Warrior challenges" },
+      { id: "tr-quester", name: "📜 Road Master", price: 0, secret: true, lockText: "Track Run: finish all 5 steps of the 📜 quest line" },
+      { id: "tr-friend", name: "🍬 Friend of the King", price: 0, secret: true, lockText: "🤫 Secret (Track Run): the Candy King doesn't have to be beaten" },
+      { id: "sk-collector", name: "🖍️ Sketch Collector", price: 0, secret: true, lockText: "Sketch Strike: collect every sticker in the 📜 Sticker Quest" },
       { id: "ma-muscle", name: "💪 Master of Muscle", price: 0, secret: true, lockText: "Monster Attack!: a drop from 💪 Muscle Man (30%)" },
       { id: "never-give-up", name: "💪 Never Give Up", price: 0, secret: true, lockText: "🤫 Secret (Nullp)" },
     ],
@@ -356,10 +359,17 @@
       cycle: BG_SKINS.map(([, , sky, fog, ground, light]) => ({ sky, fog, ground, light })) },
   ];
 
-  // 🦸 HERO SKINS: armour for YOU, one per game. Never sold — each is won inside its own game (earnHero). Every game
-  // has its own on/off (equipped["hero-<game>"]), so all of them can be worn at once.
+  // 🦸 HERO SKINS: armour for YOU, made for one game each. The first three are never sold: each is won inside its own game
+  // (earnHero). Ocean, Candy and Robot can be bought here OR dropped by that game's boss (bossDrop). Every game has its own
+  // on/off (equipped["hero-<game>"]), so one skin per game can be worn, in all the games at once.
   const HERO_TAB = "Hero Skins";
   SHOP[HERO_TAB] = [
+    { id: "hero-ocean", name: "Ocean Guardian", price: 15, game: "island", gameName: "Island Clash", emoji: "🔱",
+      orWin: "a drop from the event boss island or 👑 the Star King", look: "linear-gradient(160deg,#b8fff0,#1fc7c1 35%,#0b6fa8 70%,#062a55)", edge: "#7df9e9" },
+    { id: "hero-candy", name: "Candy Racer", price: 10, game: "track", gameName: "Track Run", emoji: "🍭",
+      orWin: "a drop from 🤴 the Candy King (Boss Race)", look: "repeating-linear-gradient(45deg,#ff5fa8 0 10px,#fff0f7 10px 20px)", edge: "#ff9ad5" },
+    { id: "hero-robot", name: "Robot Squad", price: 15, game: "rebuild", gameName: "REBUILD", emoji: "🤖",
+      orWin: "a drop from 🦾 the Iron Giant (Boss Fight)", look: "linear-gradient(135deg,#eef3f8,#93a4b5 45%,#4a5866 75%,#27313b)", edge: "#4ae3ff" },
     { id: "hero-commander", name: "Galactic Commander", price: 0, secret: true, game: "monster-city", gameName: "Monster Attack!", emoji: "🧑‍🚀",
       look: "linear-gradient(135deg,#f4f8ff,#aebfd4 38%,#2f7df6 72%,#0b2f7a)", edge: "#ffd24a" },
     { id: "hero-retro", name: "Retro Revival", price: 0, secret: true, game: "sketch", gameName: "Sketch Strike", emoji: "👾",
@@ -826,6 +836,16 @@
     heroAt = 0;
     if (fresh) toast(msg || `🦸 NEW HERO SKIN: ${item.name}!`);
     return fresh;
+  }
+  /** 👹 A game's boss was beaten: 35% for its skin, and the 3rd win always drops it. → the words for the win screen. */
+  const DROP_CHANCE = 0.35, DROP_SURE = 3;
+  function bossDrop(id, rnd = Math.random, sure = false) {
+    const item = SHOP[HERO_TAB].find((i) => i.id === id); if (!item || load().owned.includes(id)) return "";
+    let n = 0;
+    update((s) => { s.bossTries = { ...(s.bossTries || {}) }; n = s.bossTries[id] = (s.bossTries[id] || 0) + 1; });
+    if (!sure && n < DROP_SURE && rnd() >= DROP_CHANCE) return `🎁 No skin this time. ${item.emoji} ${item.name} drops for sure on win ${DROP_SURE} (you have ${n}).`;
+    earnHero(id, `${item.emoji} BOSS DROP! ${item.name} is yours, and it's on!`);
+    return `🎉 BOSS DROP: the ${item.emoji} ${item.name} skin!`;
   }
   // Is this game's Hero Skin on? Returns its id or null. Games ask every frame, so it is re-read twice a second at most.
   let heroNow = {}, heroAt = 0;
@@ -1369,7 +1389,7 @@
           : on ? `<button class="as-now" disabled>✓ Using</button>`
           : owned ? `<button class="as-use" data-use="${item.id}">Use</button>`
           : item.secret ? `<small class="as-how"><b>How to get it:</b> ${esc(howToGet(item))}</small><button class="as-buy" disabled>🔒 Locked</button>`
-          : `<button class="as-buy" data-buy="${item.id}" ${save.coins < priceOf(item, save) ? "disabled" : ""}>${priceOf(item, save) === 0 ? "🆓 FREE" : "🪙 " + priceOf(item, save)}</button>`;
+          : `${item.orWin ? `<small class="as-how"><b>Or win it:</b> ${esc(item.orWin)}</small>` : ""}<button class="as-buy" data-buy="${item.id}" ${save.coins < priceOf(item, save) ? "disabled" : ""}>${priceOf(item, save) === 0 ? "🆓 FREE" : "🪙 " + priceOf(item, save)}</button>`;
         return `<div class="as-item ${on ? "on" : ""}">${preview(tab, item)}<b>${esc(item.name)}</b>${action}</div>`;
       }).join("");
     };
@@ -1660,7 +1680,7 @@
   window.ArcadeShop = {
     halloween, valentine, SEASONS, seasonNow, seasonWin, seasonBoost, seasonCoins, seasonBoostText, unlockBuilder, builderSecret, unlockMystery, unlockMechShooter, robotMinion, mechShooter, BOTS, foundBot, botsFound, botMission, startBotMission, BOT_WARS, botWarReady, botWarOpen, botWarsWon, winBotWar, loseBotWar, botKing,
     SHOP, SLOT, SKIN_TABS, SECONDS_PER_COIN, RAINBOW,
-    find, load, update, gameSkins, bgSkin, shareSkins, HERO_TAB, earnHero, heroSkin, open, close, toast, registerCurrency, earnTitle,
+    find, load, update, gameSkins, bgSkin, shareSkins, HERO_TAB, earnHero, heroSkin, bossDrop, open, close, toast, registerCurrency, earnTitle,
     howToGet, ACHIEVEMENT_IDS, PUMPKIN_PARTS, pumpkinLook, pumpkinSVG, avatarHTML, setAvatarCustom,
     AVATAR_PARTS, avatarLook, avatarSVG, setAvatarPart,
     ABILITIES, ABILITY_TAB, ABILITY_MAX, abilityMax, abilityLevel, abilityValue,

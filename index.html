@@ -727,6 +727,7 @@
       <button class="menu-btn ghost" id="openNames">✎ Names</button>
       <button class="menu-btn ghost" id="openSpeak" style="display:none">💬 Speak</button>
       <button class="menu-btn ghost" id="openBotWar" style="display:none;border-color:#6fe0ff;color:#6fe0ff">🤖 Bot Invasion</button>
+      <button class="menu-btn ghost" id="openBoss" style="border-color:#ff8a5a;color:#ff8a5a">🦾 Boss Fight</button>
       <button class="menu-btn ghost" id="openUpgrades">⚙ Upgrades</button>
       <button class="menu-btn ghost" id="openCodex">📖 Word Codex</button>
       <button class="menu-btn ghost" id="openSettings">🎛 Settings</button>
@@ -1235,6 +1236,7 @@ function updateUnit(u,dt){
     if(u.poisonT<=0){ u.poisonStacks=0; }
     if(u.hp<=0&&!u.dead){ killUnit(u); return; } }
   // frozen (FROST freeze proc) — fully immobile while it lasts
+  if(u.boss) bossMood(u);   // 🦾 angrier as its health drops
   if(u.frozenT>0){ u.frozenT-=dt; }
   // chill timer (FROST slow) — decays; movement uses u.chillMul while active
   if(u.chillT>0){ u.chillT-=dt; if(u.chillT<=0)u.chillMul=1; }
@@ -1433,6 +1435,7 @@ function trySkillTap(wx,wy){
 }
 function killUnit(o){
   o.dead=true; burst(o.x,o.y,o.def.color,12);
+  if(o.boss&&G.bossfight){ setTimeout(()=>{ if(G.bossfight) bossWin(); },900); }   // 🦾
   if(o.team==='zombie'){
     G.enemyPower += Math.round(o.maxHp/10) + (o.def.dmg||0);   // settlement: enemy strength
     const rew=8+Math.round(o.maxHp/14);
@@ -1800,7 +1803,7 @@ function draw(t){
     }
   }
   const order=[...G.units].sort((a,b)=>(a.y-b.y)||(a.x-b.x));
-  for(const u of order)drawUnit(u,t);
+  for(const u of order){ if(u.boss) drawBoss(u,t); else drawUnit(u,t); }
   if(G.botwar) for(const u of order) if(u.bot&&!u.dead){   // 🤖 the bots (and the 👾 Bot Master) wear their faces
     ctx.font=(u.master?34:20)+'px serif'; ctx.textAlign='center'; ctx.textBaseline='middle';
     ctx.fillText(u.master?'👾':'🤖', sx(u.x,u.y), sy(u.y)-(u.master?92:62)*(u.sizeMul||1));
@@ -2323,6 +2326,32 @@ function drawNode(n){
   }
   ctx.textBaseline='alphabetic';ctx.restore();
 }
+// 🤖 ROBOT SQUAD (Hero Skin, arcade shop or the Iron Giant): your clones become robots. Looks only, nothing else changes.
+function robotOn(){ try{ return !!(window.ArcadeShop&&ArcadeShop.heroSkin&&ArcadeShop.heroSkin('rebuild')==='hero-robot'); }catch(e){ return false; } }
+function drawRobot(g,o){   // a steel head with a glowing visor, an antenna, a chest plate with a light, and bolts on the joints
+  const w=o.headR+3, h=o.headR+2.5, steel=o.hurt?'#fff':mix(o.col,'#dfe7ee',0.45), dark='#27313b';
+  g.save(); g.lineWidth=1.6; g.strokeStyle=dark;
+  g.beginPath(); g.moveTo(o.x,o.headY-h); g.lineTo(o.x-o.face*2,o.headY-h-8); g.stroke();   // antenna
+  g.fillStyle=Math.sin(o.t*5)>0?o.eye:'#5c6b78'; g.beginPath(); g.arc(o.x-o.face*2,o.headY-h-9,2.4,0,7); g.fill();
+  g.fillStyle=steel; g.fillRect(o.x-w,o.headY-h,w*2,h*2); g.strokeRect(o.x-w,o.headY-h,w*2,h*2);   // head
+  g.fillStyle=dark; g.fillRect(o.x-w+2,o.headY-4,w*2-4,6.5);                                      // visor
+  g.fillStyle=o.eye; g.fillRect(o.x+o.face*3-3,o.headY-2.8,6,4);
+  g.strokeStyle=dark; g.lineWidth=1; for(const k of [-3,0,3]){ g.beginPath(); g.moveTo(o.x+k,o.headY+5); g.lineTo(o.x+k,o.headY+h-1.5); g.stroke(); }   // mouth grille
+  g.fillStyle=steel; g.fillRect(o.x-o.shW+0.5,o.shoulderY+2,o.shW*2-1,13); g.strokeRect(o.x-o.shW+0.5,o.shoulderY+2,o.shW*2-1,13);   // chest plate
+  g.fillStyle=o.eye; g.globalAlpha=0.65+0.35*Math.sin(o.t*4); g.beginPath(); g.arc(o.x,o.shoulderY+8.5,2.8,0,7); g.fill(); g.globalAlpha=1;
+  g.fillStyle='#dfe7ee'; g.strokeStyle=dark; for(const [jx,jy] of o.joints){ g.beginPath(); g.arc(jx,jy,2.6,0,7); g.fill(); g.stroke(); }
+  g.restore();
+}
+function drawBoss(u,t){   // 🦾 drawn like a unit, 1.9 times as big, with its name, mood and health always showing
+  const x=sx(u.x,u.y), y=sy(u.y), M=BOSS_MOODS[u.mood||0], S=1.9, shake=u.mood===2?Math.sin(t*40)*1.5:0;
+  ctx.save(); ctx.translate(x+shake,y); ctx.scale(S,S); ctx.translate(-x,-y);
+  const show=u.hpShow; u.hpShow=0; drawUnit(u,t); u.hpShow=show; ctx.restore();
+  const top=y-112*S*0.86, bw=110, f=Math.max(0,u.hp/u.maxHp);
+  ctx.textAlign='center'; ctx.font='bold 13px DM Sans'; ctx.fillStyle='#fff'; ctx.strokeStyle='#000'; ctx.lineWidth=3;
+  ctx.strokeText(M.face+' IRON GIANT',x,top-8); ctx.fillText(M.face+' IRON GIANT',x,top-8);
+  ctx.fillStyle='rgba(0,0,0,.6)'; ctx.fillRect(x-bw/2,top,bw,8); ctx.fillStyle=M.col; ctx.fillRect(x-bw/2,top,bw*f,8);
+  ctx.fillStyle='#fff'; ctx.fillRect(x-bw/2+bw/3,top,1.5,8); ctx.fillRect(x-bw/2+bw*2/3,top,1.5,8);   // where it gets angrier
+}
 function drawUnit(u,t){
   const x=sx(u.x,u.y), y=sy(u.y);
   const defDir = u.team==='zombie' ? -1 : 1;
@@ -2340,6 +2369,8 @@ function drawUnit(u,t){
   else if(aff.includes('zap')) col = mix(col,'#fff27a',0.4);
   // frozen targets glaze pale blue
   if(u.frozenT>0) col = mix(col,'#bfe8ff',0.6);
+  const robo = !!u.boss || (u.team==='ally' && robotOn());   // 🤖 the Robot Squad skin (and the Iron Giant)
+  if(robo) col = u.boss ? BOSS_MOODS[u.mood||0].col : mix(col,'#c3ced9',0.55);
   const SC = 1.6*(u.sizeMul||1);                  // giant affix enlarges
 
   // --- affix auras (drawn under/around the figure) — bold & readable ---
@@ -2502,6 +2533,8 @@ function drawUnit(u,t){
   } else { ctx.fillStyle='#3a2a1a';
     ctx.beginPath();ctx.arc(headCX+face*2,headCY-1,1.3,0,7);ctx.fill(); }
 
+  if(robo) drawRobot(ctx,{x:lean,headY:headCY,headR,shoulderY,hipY,shW,face,col,hurt,eye:u.boss?['#ffe14a','#ffb020','#fff'][u.mood||0]:'#4ae3ff',t:t2,
+    joints:[[backStep*0.5,kneeY],[frontStep*0.5,kneeY],[0,hipY]]});
   // --- arms + weapon (front arm swings when attacking) ---
   const atkPhase = atkT>0 ? Math.sin((1-atkT/0.2)*Math.PI) : 0;
   ctx.strokeStyle=darkCol; ctx.lineWidth=LW*0.85;
@@ -2520,7 +2553,7 @@ function drawUnit(u,t){
   ctx.restore();
 
   // zombie marker
-  if(u.team==='zombie'){ ctx.fillStyle='#ff6b5e'; ctx.font='13px serif';ctx.textAlign='center';
+  if(u.team==='zombie'&&!u.boss){ ctx.fillStyle='#ff6b5e'; ctx.font='13px serif';ctx.textAlign='center';
     ctx.fillText('☣', x+14, hipY-46); }
   // elite: crystal crown + aura so it stands out as a champion
   if(u.elite){
@@ -2828,7 +2861,7 @@ function drawPortrait(p,d,bld){
   if(bld){ // buildings: show their glyph (tower/forge)
     p.font='38px serif';p.textAlign='center';p.textBaseline='middle';p.fillText(d.glyph,W/2,H/2);return;
   }
-  const col=lighten(d.color,0.2), dark=darker(col,0.45), face=1;
+  const robo=robotOn(), col=robo?mix(lighten(d.color,0.2),'#c3ced9',0.55):lighten(d.color,0.2), dark=darker(col,0.45), face=1;   // 🤖
   const cx=W/2-2, hipY=H-24, headR=10, shoulderY=hipY-24;
   const skin='#f1c89b';
   p.save(); p.lineCap='round'; p.lineJoin='round';
@@ -2855,6 +2888,7 @@ function drawPortrait(p,d,bld){
   p.fillStyle=darker(skin,0.5);p.globalAlpha=.3;p.beginPath();p.arc(cx-face*headR*0.4,hcy,headR*0.9,0,7);p.fill();p.globalAlpha=1;
   if(d.sex!=='f'){ p.fillStyle='#2a1c12';p.beginPath();p.arc(cx,hcy-2,headR,Math.PI*1.05,Math.PI*1.95);p.fill(); }
   p.fillStyle='#3a2a1a';p.beginPath();p.arc(cx+face*2,hcy-1,1.4,0,7);p.fill();
+  if(robo) drawRobot(p,{x:cx,headY:hcy,headR,shoulderY,hipY,shW,face,col,eye:'#4ae3ff',t:0.3,joints:[[cx-5,hipY+11],[cx+5,hipY+11]]});
   // arms + held weapon
   p.strokeStyle=dark;p.lineWidth=3.8;
   p.beginPath();p.moveTo(cx,shoulderY+3);p.lineTo(cx-8,shoulderY+13);p.stroke();
@@ -3431,6 +3465,7 @@ function robertHear(text){
 }
 el('openSpeak').onclick=openSpeak;
 el('openBotWar').onclick=()=>startBotWar();
+el('openBoss').onclick=()=>startBoss();
 el('speakSend').onclick=()=>{ const v=el('speakInput').value; el('speakInput').value=''; speakSay(robertHear(v)); };
 el('speakInput').addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); el('speakSend').onclick(); } e.stopPropagation(); });
 el('speakBack').onclick=()=>{ el('speakPanel').style.display='none'; el('menuRoot').style.display=''; };
@@ -3926,7 +3961,7 @@ el('resumeBtn').onclick=()=>setPaused(false);
 el('exitBtn').onclick=()=>{ resetBattle(); showMenu(); };
 
 function resetBattle(){
-  G.units=[];G.fx=[];G.floaters=[];G.nodes=[];G.reviveQueue=[];G.fallen=[];G.zones=[];G.botwar=false;
+  G.units=[];G.fx=[];G.floaters=[];G.nodes=[];G.reviveQueue=[];G.fallen=[];G.zones=[];G.botwar=false;G.bossfight=false;
   G.boxes=Array(G.wordSlots).fill('');G.hand=[];G.cooldown={};G.dragCard=null;
   G.prodTimer=0;G._regenT=0;G.energySpent=0;G.enemyPower=0;G.lostUnits=0;G._lastGold=undefined;
   G.trayLocked=false;G.teachSeq=null;G.teachPos=0;G.teachSpell=null;
@@ -3938,7 +3973,7 @@ function resetBattle(){
 
 function startLevel(n){
   resetBattle();
-  G.level=n;
+  G.level=n; G.bossDone=false;
   applyLayout(n===1?'tutorial':'full'); initNodes();
   // Level 1: the first playthrough is the full teaching level ("no clone data yet").
   // Once you've cleared L1 before, replays skip the tutorial — cook is already known
@@ -4823,7 +4858,7 @@ function avatarFor(who){
   return ({boy:boyAvatar, ai:aiAvatar, okafor:okaforAvatar, dad:dadAvatar,
            mom:momAvatar, sister:sisterAvatar})[who] || boyAvatar;
 }
-function victory(){ if(G.botwar) return botWarWin();
+function victory(){ if(G.botwar) return botWarWin(); if(G.bossfight) return bossWin(); if(G.bossDone) return;
   G.running=false;sfx('unlock');checkComeback();halloweenWinCandy();valentineWinHearts();seasonWinBonus();titleOnWin();
   const s=computeSettlement(); G.shards+=s.shards;
   const lv=G.level||1, order={D:0,C:1,B:2,A:3,S:4};
@@ -4859,6 +4894,46 @@ function botWarLose(){
   G.running=false; G.botwar=false;
   try{ window.ArcadeShop&&ArcadeShop.loseBotWar&&ArcadeShop.loseBotWar('rb'); }catch(e){}   // 💥 Cannon Fodder
   resultScreen('THE BOTS WON','#ff6b5e','The Bot Master takes the bunker…','Every bot has double. Level up your clones in ⚙ Upgrades and try again!');
+}
+// ---- 🦾 THE IRON GIANT: REBUILD's own boss, on the menu once Level 5 is cleared, as often as you like. It fights on the
+// hardest level you have cleared, and it gets ANGRIER as its health drops: at 2/3 and at 1/3 it is faster, hits harder and
+// changes colour. Beat it for 30 🔷 and a chance of the 🤖 Robot Squad skin (35%, the 3rd win for sure).
+const BOSS_MOODS=[
+  {col:'#9fb0c2', spd:1,   dmg:1,    rate:1,    face:'😐'},
+  {col:'#f0a03a', spd:1.5, dmg:1.35, rate:1.25, face:'😠', say:'😠 THE IRON GIANT IS ANGRY', sub:'Faster and stronger!'},
+  {col:'#ff3b2f', spd:2.1, dmg:1.8,  rate:1.6,  face:'🤬', say:'🤬 THE IRON GIANT IS FURIOUS', sub:'Its last third: finish it!'},
+];
+const bossReady=()=>!!G.bestGrade[5];
+const bossLevel=()=>{ let n=5; for(let i=5;i<=49;i++) if(G.bestGrade[i]) n=i; return n; };   // (never 50: the Builder secret lives there)
+function bossMoodOf(u){ const f=u.hp/u.maxHp; return f>2/3?0:f>1/3?1:2; }
+function bossMood(u){
+  const m=bossMoodOf(u); if(m<=(u.mood||0)) return;   // it never calms down again
+  u.mood=m; const M=BOSS_MOODS[m], B=u.calm;
+  u.def.speed=B.speed*M.spd; u.def.dmg=Math.round(B.dmg*M.dmg); u.def.rate=B.rate/M.rate;
+  bigBanner(M.say,M.sub); burst(u.x,u.y,M.col,24); sfx('down');
+}
+function startBoss(force){
+  if(!force&&!bossReady()){ toast('🦾 Clear Level 5 (Home) first. Then the Iron Giant comes!'); return false; }
+  el('overlay').classList.add('hidden'); initAudio();
+  startLevel(bossLevel());
+  G.bossfight=true; G.bossDone=false;
+  const u=spawnUnit('brute','zombie',FOE_BASE_X-60,BASE_LANE,{});
+  u.boss=true; u.mood=0; u.hp=u.maxHp=Math.round(TYPES.brute.hp*1.6*lvlMul(cloneLvl('brute'))*4);
+  u.def.dmg=Math.round(TYPES.brute.dmg*1.5);
+  u.calm={speed:u.def.speed,dmg:u.def.dmg,rate:u.def.rate};
+  bigBanner('🦾 THE IRON GIANT','It gets angrier as its health drops');
+  aiSay('{boy}, something huge is walking out of the portal. The more we hurt it, the <b>angrier</b> it gets!'.replace(/\{boy\}/g,G.boyName||'Daniel'));
+  updateHUD(); return true;
+}
+function bossWin(){
+  G.running=false; G.bossfight=false; G.bossDone=true; sfx('unlock');
+  G.shards+=30; autoSave();
+  let drop=''; try{ drop=window.ArcadeShop&&ArcadeShop.bossDrop?ArcadeShop.bossDrop('hero-robot'):''; }catch(e){}
+  resultScreen('🦾 IRON GIANT DEFEATED','#ffb35a','Its engine coughs, and stops.','<b>+30 🔷</b>'+(drop?'<br>'+drop:'')+'<br><span style="color:#7d8da3;font-size:12px">You can fight it again whenever you like.</span>');
+}
+function bossLose(){
+  G.running=false; G.bossfight=false; G.bossDone=true;
+  resultScreen('THE IRON GIANT WINS','#ff6b5e','The bunker shakes, and goes dark…','It gets faster when it is hurt, so keep Energy ready for its last third. Level up your clones in ⚙ Upgrades and try again!');
 }
 function settlementScreen(s){
   const ov=el('overlay');
@@ -4898,7 +4973,7 @@ function titleOnWin(){
   if(n>=10) earn('rb-rebuilder','🏗️ MASTER REBUILDER! 10 levels won — title unlocked!');
   if((G.time||0)>0 && G.time<60) earn('rb-speedrun','⏱️ SPEEDRUNNER! A level won in under a minute — a secret title!');
 }
-function gameOver(){ if(G.botwar) return botWarLose();
+function gameOver(){ if(G.botwar) return botWarLose(); if(G.bossfight) return bossLose();
   G.running=false;
   // even in defeat, you salvage some Core Shards for the enemies you did defeat
   const salvage = Math.max(2, Math.min(12, Math.round(G.enemyPower/40)));

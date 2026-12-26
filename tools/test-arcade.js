@@ -26,7 +26,7 @@ const SHOP_JS = fs.readFileSync(path.join(R, "arcade-shop.js"), "utf8");
 const SAVE_KEY = "project-revive-save-v1", ARCADE_KEY = "daniels-arcade-v1", SKINS_KEY = "daniels-arcade-skins";
 const HOOK = "window.__hook={G,saveGame,loadGame,collectSave,draw,fireSkill,spawnUnit,startLevel,projectile," +
   "ARCADE_SKINS,ARCADE_AB,setPaused,update,updateUnit,updateBaseTurret,applyHit,computeSettlement,loop,victory,checkComeback," +
-  "checkBuilderSecret,shopAt,sx,cam,robertStoryDue,showRobertStory,ROBERT_STORY,robertHear,openSpeak,GEM_STORY,startBotWar,gameOver,TYPES};";
+  "checkBuilderSecret,shopAt,sx,cam,robertStoryDue,showRobertStory,ROBERT_STORY,robertHear,openSpeak,GEM_STORY,startBotWar,gameOver,TYPES,startBoss,bossMoodOf,drawBoss,robotOn,killUnit,bossLevel,BOSS_MOODS};";
 
 let pass = 0, fail = 0, section = "";
 const ok = (name, cond) => { if (cond) pass++; else { fail++; console.log(`  FAIL [${section}] ${name}`); } };
@@ -566,6 +566,41 @@ sect("💬 Speak: rename Robert \"speak\" → secret codes → the gem + the bot
   ok("all 7 → 🕵️ Bot Hunter (+🪙 5)", arc().owned.includes("bot-hunter") && arc().botHunter === true);
   $("speakBack").click();
   ok("← Back to the menu", $("speakPanel").style.display === "none" && $("menuRoot").style.display === "");
+}
+
+sect("🦾 the Iron Giant + 🤖 Robot Squad");
+{
+  let r = start({ [SAVE_KEY]: GAME_SAVE });
+  ok("locked until Level 5 is cleared", r.h.startBoss() === false && !r.h.G.bossfight);
+  r = start({ [SAVE_KEY]: { ...GAME_SAVE, bestGrade: { 1: "A", 2: "A", 3: "A", 4: "A", 5: "A", 6: "B", 50: "S" } } });
+  const G = r.h.G, card = () => r.$("#resultCard").textContent, boss = () => G.units.find((u) => u.boss);
+  r.$("#openBoss").click();
+  ok("the menu button starts it, on your hardest level (never 50)", G.bossfight && G.running && G.level === 6 && !!boss());
+  const u = boot0(boss());
+  function boot0(b) { return { b, spd: b.def.speed, dmg: b.def.dmg, rate: b.def.rate }; }
+  G.units = [u.b]; r.h.updateUnit(u.b, 0.001);
+  ok("full health: calm", u.b.mood === 0 && u.b.def.speed === u.spd);
+  u.b.hp = u.b.maxHp * 0.6; r.h.updateUnit(u.b, 0.001);
+  const a1 = { ...u.b.def };
+  ok("under 2/3: angry (faster, stronger, quicker hits)", u.b.mood === 1 && a1.speed > u.spd && a1.dmg > u.dmg && a1.rate < u.rate);
+  r.h.updateUnit(u.b, 0.001); ok("…once, it doesn't keep growing", u.b.def.speed === a1.speed);
+  u.b.hp = u.b.maxHp * 0.3; r.h.updateUnit(u.b, 0.001);
+  ok("under 1/3: furious", u.b.mood === 2 && u.b.def.speed > a1.speed && u.b.def.dmg > a1.dmg && u.b.def.rate < a1.rate);
+  u.b.hp = u.b.maxHp; r.h.updateUnit(u.b, 0.001); ok("healing doesn't calm it down", u.b.mood === 2);
+  ok("ordinary zombies are untouched", r.h.TYPES.brute.speed === 16 && r.h.spawnUnit("brute", "zombie", 600, 1).def.speed === 16);
+  for (const m of [0, 1, 2]) { u.b.mood = m; r.h.draw(1); }
+  ok("it draws in every mood", r.errs.length === 0);
+  const sh = G.shards; r.w.Math.random = () => 0.99;
+  r.h.killUnit(u.b); r.h.victory();   // (the portal falling counts too)
+  ok("win: +30 shards, and it says how the drop works", G.shards === sh + 30 && /DEFEATED/.test(card()) && /for sure on win 3/.test(card()));
+  r.h.victory(); ok("only paid once", G.shards === sh + 30);
+  for (let i = 0; i < 2; i++) { r.h.startBoss(); r.h.victory(); }
+  ok("the 3rd win drops the skin, and it is on", r.arcade().owned.includes("hero-robot") && r.h.robotOn());
+  r.h.startLevel(2); r.h.spawnUnit("cook", "ally", 300, 1); r.h.spawnUnit("cook", "zombie", 600, 1); r.h.draw(2);
+  ok("robot clones draw", r.errs.length === 0);
+  ok("a normal level after it is normal", !G.bossfight && !boss());
+  const wins = r.w.localStorage.getItem("arcade_title_rb_wins"); r.h.victory(); ok("…and is won the normal way", r.w.localStorage.getItem("arcade_title_rb_wins") !== wins);
+  r.h.startBoss(); r.h.gameOver(); ok("losing", /IRON GIANT WINS/.test(card()) && !G.bossfight);
 }
 
 sect("without arcade-shop.js");
